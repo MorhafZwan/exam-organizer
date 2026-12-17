@@ -1,0 +1,132 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+
+export function Field({ label, value, change, type = 'text', area = false, ...props }) {
+  return (
+    <label className="block text-xs muted space-y-2">
+      {label}
+      {area ? (
+        <textarea
+          className="field min-h-24"
+          value={value ?? ''}
+          onChange={(e) => change(e.target.value)}
+          {...props}
+        />
+      ) : (
+        <input
+          className="field"
+          type={type}
+          value={value ?? ''}
+          onChange={(e) => change(e.target.value)}
+          {...props}
+        />
+      )}
+    </label>
+  );
+}
+
+export function Stat({ icon, label, value, sub }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="card rounded-2xl p-4 flex items-center gap-3"
+    >
+      <span className="w-11 h-11 rounded-xl bg-[var(--gold-soft)] gold grid place-items-center shrink-0">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <small className="muted">{label}</small>
+        <b className="block text-xl truncate font-display">{value}</b>
+        {sub && <small className="muted truncate block">{sub}</small>}
+      </div>
+    </motion.div>
+  );
+}
+
+export function Modal({ open, onClose, title, children, maxWidth = '42rem' }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="modalback"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+        >
+          <motion.div
+            className="modal card rounded-3xl p-6"
+            style={{ maxWidth }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+          >
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-xl font-display">{title}</h3>
+              <button
+                type="button"
+                onClick={onClose}
+                className="btn ghost !p-2 !min-h-0"
+                aria-label="إغلاق"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function ConfirmModal({ open, onClose, onConfirm, title, message, danger = true }) {
+  return (
+    <Modal open={open} onClose={onClose} title={title} maxWidth="28rem">
+      <p className="muted text-sm mb-5">{message}</p>
+      <div className="flex gap-2 justify-end">
+        <button className="btn ghost" onClick={onClose}>إلغاء</button>
+        <button
+          className={`btn ${danger ? 'danger' : 'primary'}`}
+          onClick={() => {
+            onConfirm();
+            onClose();
+          }}
+        >
+          تأكيد
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function Toast({ toast, onClose }) {
+  if (!toast) return null;
+  const Icon = toast.type === 'error' ? AlertCircle : toast.type === 'success' ? CheckCircle2 : Info;
+  return (
+    <motion.div
+      role="status"
+      initial={{ opacity: 0, y: 30, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 20 }}
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[80] card rounded-2xl p-4 flex gap-3 items-start shadow-glow"
+    >
+      <Icon className={toast.type === 'error' ? 'text-red-400' : 'gold'} size={20} />
+      <span className="text-sm flex-1">{toast.message}</span>
+      <button onClick={onClose} className="btn ghost !p-1 !min-h-0" aria-label="إغلاق">
+        <X size={16} />
+      </button>
+    </motion.div>
+  );
+}
+
+export function Progress({ value }) {
+  return (
+    <div className="track">
+      <div className="fill" style={{ width: `${value}%` }} />
+    </div>
+  );
+}
