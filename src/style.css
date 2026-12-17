@@ -1,2 +1,247 @@
-@tailwind base;@tailwind components;@tailwind utilities;
-:root{font-family:Cairo,sans-serif;color:#eef3fb;background:#071629}*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#173657,transparent 38%),#071629}button,input,textarea,select{font:inherit}button{cursor:pointer}.card{background:linear-gradient(145deg,#142d49ed,#0b1f3aeb);border:1px solid #c9a22730;box-shadow:0 12px 35px #0003;backdrop-filter:blur(12px)}.field{width:100%;color:#eef3fb;background:#071629aa;border:1px solid #ffffff25;border-radius:12px;padding:11px 13px;outline:none}.field:focus{border-color:#c9a227;box-shadow:0 0 0 3px #c9a22720}.field::placeholder,.muted{color:#9fb0c5}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 15px;font-weight:700;transition:all .2s}.btn:focus-visible{outline:2px solid #f1d77e;outline-offset:3px}.gold{color:#e1c15f}.primary{color:#10233d;background:linear-gradient(135deg,#e1c15f,#bd921c)}.ghost{color:#e7edf6;border:1px solid #ffffff24;background:#ffffff08}.danger{color:#ffb8b8;border:1px solid #e66b6b55;background:#e66b6b12}.track{height:8px;border-radius:99px;background:#ffffff14;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#7fb069,#c9a227);border-radius:99px}.modalback{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:14px;background:#020914cc;backdrop-filter:blur(7px)}.modal{width:min(100%,620px);max-height:92vh;overflow:auto}a{color:inherit;text-decoration:none}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ====== متغيرات الثيم ====== */
+:root {
+  --bg-1: #f8fafc;
+  --bg-2: #eef2f8;
+  --bg-3: #e6ecf5;
+  --text-1: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(15, 23, 42, 0.08);
+  --gold: #b8860b;
+  --gold-soft: rgba(184, 134, 11, 0.12);
+  --grass: #5a9e4c;
+  --navy: #0b1f3a;
+}
+
+.dark {
+  --bg-1: #071426;
+  --bg-2: #0b1f3a;
+  --bg-3: #0e2a47;
+  --text-1: #f1f5fb;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
+  --card-bg: rgba(13, 36, 63, 0.75);
+  --card-border: rgba(212, 175, 55, 0.15);
+  --gold: #d4af37;
+  --gold-soft: rgba(212, 175, 55, 0.15);
+  --grass: #86c06c;
+  --navy: #0b1f3a;
+}
+
+/* ====== الأساسيات ====== */
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+  background:
+    radial-gradient(1200px 600px at 90% -10%, var(--bg-3) 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, var(--gold-soft) 0%, transparent 55%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  background-attachment: fixed;
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Cairo', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* ====== Scrollbar ====== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--gold), var(--grass));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ====== حالات التركيز ====== */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ====== الفئات المخصصة ====== */
+.muted {
+  color: var(--text-2);
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px -8px rgba(0, 0, 0, 0.25);
+}
+
+/* أزرار */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.9rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+  user-select: none;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--gold), #b8860b);
+  color: #1a1300;
+  box-shadow: 0 6px 20px -6px rgba(212, 175, 55, 0.6);
+}
+.btn.primary:hover {
+  box-shadow: 0 10px 28px -6px rgba(212, 175, 55, 0.8);
+  transform: translateY(-1px);
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-1);
+  border-color: var(--card-border);
+}
+.dark .btn.ghost {
+  background: rgba(255, 255, 255, 0.05);
+}
+.btn.ghost:hover {
+  background: rgba(212, 175, 55, 0.12);
+  border-color: var(--gold);
+}
+
+.btn.danger {
+  background: rgba(220, 38, 38, 0.12);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.25);
+}
+.btn.danger:hover {
+  background: rgba(220, 38, 38, 0.2);
+}
+
+/* الحقول */
+.field {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.dark .field {
+  background: rgba(255, 255, 255, 0.04);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.06);
+}
+
+/* شريط التقدم */
+.track {
+  height: 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+.dark .track {
+  background: rgba(255, 255, 255, 0.06);
+}
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--grass));
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+.fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  animation: shimmer 2s linear infinite;
+  background-size: 200% 100%;
+}
+
+/* النوافذ المنبثقة */
+.modalback {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 10, 22, 0.65);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 70;
+  padding: 1rem;
+  animation: fade-in 0.25s ease-out;
+}
+.modal {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* نص متدرج */
+.gradient-text {
+  background: linear-gradient(135deg, var(--gold), var(--grass));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* خلفية الهيرو */
+.hero-bg {
+  background:
+    radial-gradient(600px 300px at 80% 0%, rgba(212, 175, 55, 0.18), transparent 60%),
+    radial-gradient(500px 300px at 10% 100%, rgba(134, 192, 108, 0.15), transparent 60%),
+    linear-gradient(135deg, #0e2a47, #0b1f3a 60%, #13345a);
+}
