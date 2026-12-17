@@ -245,3 +245,17 @@ h3,
     radial-gradient(500px 300px at 10% 100%, rgba(134, 192, 108, 0.15), transparent 60%),
     linear-gradient(135deg, #0e2a47, #0b1f3a 60%, #13345a);
 }
+
+/* إخفاء شارة Netlify */
+#netlify-badge,
+.netlify-badge,
+a[href*="netlify.com"][target="_blank"]:not([aria-label]),
+div[class*="netlify-badge"],
+iframe[src*="netlify"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
