@@ -13,6 +13,8 @@ import Support from './components/Support';
 import Profile from './components/Profile';
 import Pomodoro from './components/Pomodoro';
 import Analytics from './components/Analytics';
+import Library from './components/Library';
+import LibrarySubject from './components/LibrarySubject';
 import { Toast } from './components/ui';
 import { STORE, readMaterials } from './lib/helpers';
 
@@ -215,6 +217,22 @@ export default function App() {
                 element={
                   <motion.div key="profile" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <Profile materials={materials} />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/library"
+                element={
+                  <motion.div key="library" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <Library />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/library/:subjectId"
+                element={
+                  <motion.div key="library-subject" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <LibrarySubject materials={materials} addMaterial={add} />
                   </motion.div>
                 }
               />
