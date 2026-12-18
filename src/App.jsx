@@ -17,6 +17,7 @@ import Library from './components/Library';
 import LibrarySubject from './components/LibrarySubject';
 import Admin from './components/Admin';
 import AdminSubject from './components/AdminSubject';
+import Download from './components/Download';
 import { Toast } from './components/ui';
 import { STORE, readMaterials } from './lib/helpers';
 
@@ -246,6 +247,14 @@ export default function App() {
                   </motion.div>
                 }
               />
+              <Route
+  path="/download"
+  element={
+    <motion.div key="download" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+      <Download />
+    </motion.div>
+  }
+/>
               <Route
                 path="/admin/subject/:subjectId"
                 element={
