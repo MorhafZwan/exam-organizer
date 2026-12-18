@@ -15,6 +15,8 @@ import Pomodoro from './components/Pomodoro';
 import Analytics from './components/Analytics';
 import Library from './components/Library';
 import LibrarySubject from './components/LibrarySubject';
+import Admin from './components/Admin';
+import AdminSubject from './components/AdminSubject';
 import { Toast } from './components/ui';
 import { STORE, readMaterials } from './lib/helpers';
 
@@ -233,6 +235,22 @@ export default function App() {
                 element={
                   <motion.div key="library-subject" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <LibrarySubject materials={materials} addMaterial={add} />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <motion.div key="admin" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <Admin />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/admin/subject/:subjectId"
+                element={
+                  <motion.div key="admin-subject" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <AdminSubject />
                   </motion.div>
                 }
               />
