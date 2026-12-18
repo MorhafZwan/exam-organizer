@@ -83,9 +83,11 @@ export default function Support() {
           <span className="w-12 h-12 rounded-xl bg-[var(--gold-soft)] grid place-items-center gold shrink-0">
             <Mail size={22} />
           </span>
-          <div className="min-w-0">
-            <b className="font-display block">البريد الإلكتروني</b>
-            <small className="muted font-mono text-[11px] block truncate">{SUPPORT_EMAIL}</small>
+          <div className="min-w-0 flex-1">
+            <b className="font-display block mb-1">البريد الإلكتروني</b>
+            <small className="muted font-mono text-[11px] block break-all leading-5">
+              {SUPPORT_EMAIL}
+            </small>
           </div>
         </motion.a>
 
@@ -101,9 +103,9 @@ export default function Support() {
           <span className="w-12 h-12 rounded-xl bg-[var(--gold-soft)] grid place-items-center gold shrink-0">
             <Instagram size={22} />
           </span>
-          <div className="min-w-0">
-            <b className="font-display block">إنستغرام المالك</b>
-            <small className="muted text-[11px] block">@morhafzwan</small>
+          <div className="min-w-0 flex-1">
+            <b className="font-display block mb-1">إنستغرام</b>
+            <small className="muted text-[11px] block">المطور</small>
           </div>
         </motion.a>
       </div>
@@ -185,7 +187,7 @@ export default function Support() {
                   <b className="text-sm font-display">{f.q}</b>
                   <ChevronDown
                     size={16}
-                    className={`gold transition-transform ${open ? 'rotate-180' : ''}`}
+                    className={`gold transition-transform shrink-0 ml-2 ${open ? 'rotate-180' : ''}`}
                   />
                 </button>
                 {open && (
