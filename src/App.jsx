@@ -10,6 +10,8 @@ import Quiz from './components/Quiz';
 import Settings from './components/Settings';
 import Today from './components/Today';
 import Support from './components/Support';
+import Pomodoro from './components/Pomodoro';
+import Analytics from './components/Analytics';
 import { Toast } from './components/ui';
 import { STORE, readMaterials } from './lib/helpers';
 
@@ -123,7 +125,7 @@ export default function App() {
   };
 
   const ai = async (action, content, question = '') => {
-     const r = await fetch('/api/ai', {
+    const r = await fetch('/api/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, content, question }),
@@ -178,12 +180,7 @@ export default function App() {
               <Route
                 path="/"
                 element={
-                  <motion.div
-                    key="home"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                  >
+                  <motion.div key="home" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <Dashboard
                       materials={materials}
                       add={add}
@@ -199,43 +196,42 @@ export default function App() {
               <Route
                 path="/material/:id"
                 element={
-                  <motion.div
-                    key="material"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                  >
-                    <Material
-                      materials={materials}
-                      update={update}
-                      ai={ai}
-                      toast={showToast}
-                    />
+                  <motion.div key="material" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <Material materials={materials} update={update} ai={ai} toast={showToast} />
                   </motion.div>
                 }
               />
               <Route
                 path="/today"
                 element={
-                  <motion.div
-                    key="today"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                  >
+                  <motion.div key="today" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <Today materials={materials} />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/pomodoro"
+                element={
+                  <motion.div key="pomodoro" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto">
+                    <h1 className="text-2xl font-extrabold font-display mb-4">مؤقت بومودورو</h1>
+                    <div className="card rounded-3xl p-6">
+                      <Pomodoro />
+                    </div>
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/analytics"
+                element={
+                  <motion.div key="analytics" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <Analytics materials={materials} />
                   </motion.div>
                 }
               />
               <Route
                 path="/support"
                 element={
-                  <motion.div
-                    key="support"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                  >
+                  <motion.div key="support" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <Support />
                   </motion.div>
                 }
@@ -244,12 +240,7 @@ export default function App() {
               <Route
                 path="/settings"
                 element={
-                  <motion.div
-                    key="settings"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                  >
+                  <motion.div key="settings" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <Settings
                       materials={materials}
                       setMaterials={setMaterials}
@@ -268,10 +259,7 @@ export default function App() {
                 path="*"
                 element={
                   <div className="card p-8 rounded-2xl text-center">
-                    الصفحة غير موجودة{' '}
-                    <Link className="gold" to="/">
-                      الرئيسية
-                    </Link>
+                    الصفحة غير موجودة <Link className="gold" to="/">الرئيسية</Link>
                   </div>
                 }
               />
