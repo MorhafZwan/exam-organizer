@@ -56,7 +56,6 @@ export default function Library() {
       const t = await getTracks(year.id);
       setTracks(t);
       if (!t.length) {
-        // لا توجد تخصصات → الفصول مباشرة
         const s = await getSemesters(year.id);
         setSemesters(s.filter((x) => !x.track_id));
       } else {
@@ -275,7 +274,7 @@ export default function Library() {
             </>
           )}
 
-          {/* التخصصات (إذا وُجدت) */}
+          {/* التخصصات */}
           {selectedYear && !selectedTrack && tracks.length > 0 && !selectedSemester && (
             <>
               <div className="flex items-center gap-2 text-sm">
@@ -296,7 +295,7 @@ export default function Library() {
             </>
           )}
 
-          {/* الفصول (إذا لا توجد تخصصات) */}
+          {/* الفصول (بدون تخصصات) */}
           {selectedYear && !selectedTrack && tracks.length === 0 && !selectedSemester && (
             <>
               {!semesters.length ? (
@@ -363,11 +362,14 @@ export default function Library() {
                     >
                       <div className="flex items-center gap-3">
                         <BookOpen className="gold" size={22} />
-                        <div>
-                          <b className="font-display block">{sub.name}</b>
+                        <div className="min-w-0">
+                          <b className="font-display block truncate">{sub.name}</b>
                           {sub.code && (
-                            <small className="muted text-xs font-mono">{sub.code}</small>
+                            <small className="muted text-xs font-mono block">{sub.code}</small>
                           )}
+                          <small className="muted text-[10px] block mt-1">
+                            السنة {selectedYear?.number || '—'} · الفصل {selectedSemester?.number === 1 ? 'الأول' : 'الثاني'}
+                          </small>
                         </div>
                       </div>
                     </Link>
