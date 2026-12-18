@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, X, Inbox } from 'lucide-react';
 
 export function Field({ label, value, change, type = 'text', area = false, ...props }) {
   return (
@@ -127,6 +127,33 @@ export function Progress({ value }) {
   return (
     <div className="track">
       <div className="fill" style={{ width: `${value}%` }} />
+    </div>
+  );
+}
+
+export function EmptyState({ icon, title, description, action }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="card rounded-3xl p-10 text-center"
+    >
+      <div className="gold mx-auto mb-4 grid place-items-center">{icon || <Inbox size={44} />}</div>
+      <h3 className="font-bold text-lg font-display">{title}</h3>
+      {description && <p className="muted text-sm my-3">{description}</p>}
+      {action}
+    </motion.div>
+  );
+}
+
+export function SkeletonCard() {
+  return (
+    <div className="card rounded-2xl p-5 space-y-3">
+      <div className="skeleton h-4 w-1/2" />
+      <div className="skeleton h-3 w-1/3" />
+      <div className="skeleton h-12 w-full" />
+      <div className="skeleton h-2 w-full" />
+      <div className="skeleton h-8 w-full" />
     </div>
   );
 }
