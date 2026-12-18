@@ -10,6 +10,7 @@ import Quiz from './components/Quiz';
 import Settings from './components/Settings';
 import Today from './components/Today';
 import Support from './components/Support';
+import Profile from './components/Profile';
 import Pomodoro from './components/Pomodoro';
 import Analytics from './components/Analytics';
 import { Toast } from './components/ui';
@@ -206,6 +207,14 @@ export default function App() {
                 element={
                   <motion.div key="today" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <Today materials={materials} />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <motion.div key="profile" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <Profile materials={materials} />
                   </motion.div>
                 }
               />
