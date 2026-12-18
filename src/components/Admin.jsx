@@ -248,33 +248,53 @@ export default function Admin() {
       {error && (
         <div className="card rounded-2xl p-4 text-red-500 text-sm">{error}</div>
       )}
-
+      
       {/* Breadcrumb */}
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <button onClick={reset} className={`btn ghost text-xs ${!selectedCollege ? 'primary' : ''}`}>
-          الكليات
-        </button>
-        {selectedCollege && (
-          <>
-            <ChevronLeft size={14} className="muted" />
-            <span className="text-xs gold font-bold">{selectedCollege.name}</span>
-          </>
-        )}
-        {selectedYear && (
-          <>
-            <ChevronLeft size={14} className="muted" />
-            <span className="text-xs gold font-bold">السنة {selectedYear.number}</span>
-          </>
-        )}
-        {selectedSemester && (
-          <>
-            <ChevronLeft size={14} className="muted" />
-            <span className="text-xs gold font-bold">
-              الفصل {selectedSemester.number === 1 ? 'الأول' : 'الثاني'}
-            </span>
-          </>
-        )}
-      </div>
+<div className="flex flex-wrap items-center gap-2 text-sm">
+  <button onClick={reset} className={`btn ghost text-xs ${!selectedCollege ? 'primary' : ''}`}>
+    الكليات
+  </button>
+  {selectedCollege && (
+    <>
+      <ChevronLeft size={14} className="muted" />
+      <button
+        onClick={() => {
+          setSelectedYear(null);
+          setSelectedSemester(null);
+          setYears([]);
+          setSemesters([]);
+          setSubjects([]);
+        }}
+        className="text-xs gold font-bold hover:underline"
+      >
+        {selectedCollege.name}
+      </button>
+    </>
+  )}
+  {selectedYear && (
+    <>
+      <ChevronLeft size={14} className="muted" />
+      <button
+        onClick={() => {
+          setSelectedSemester(null);
+          setSemesters([]);
+          setSubjects([]);
+        }}
+        className="text-xs gold font-bold hover:underline"
+      >
+        السنة {selectedYear.number}
+      </button>
+    </>
+  )}
+  {selectedSemester && (
+    <>
+      <ChevronLeft size={14} className="muted" />
+      <span className="text-xs gold font-bold">
+        الفصل {selectedSemester.number === 1 ? 'الأول' : 'الثاني'}
+      </span>
+    </>
+  )}
+</div>
 
       {/* ===== Colleges list ===== */}
       {!selectedCollege && (
