@@ -74,22 +74,20 @@ export default function Support() {
       {/* CARDS */}
       <div className="grid sm:grid-cols-2 gap-3">
         <motion.a
-          href={`mailto:${SUPPORT_EMAIL}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="card rounded-2xl p-5 flex items-center gap-4 hover:shadow-glow transition-all"
-        >
-          <span className="w-12 h-12 rounded-xl bg-[var(--gold-soft)] grid place-items-center gold shrink-0">
-            <Mail size={22} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <b className="font-display block mb-1">البريد الإلكتروني</b>
-            <small className="muted font-mono text-[11px] block break-all leading-5">
-              {SUPPORT_EMAIL}
-            </small>
-          </div>
-        </motion.a>
+  href={`mailto:${SUPPORT_EMAIL}`}
+  initial={{ opacity: 0, y: 12 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 0.05 }}
+  className="card rounded-2xl p-5 flex items-center gap-4 hover:shadow-glow transition-all"
+>
+  <span className="w-12 h-12 rounded-xl bg-[var(--gold-soft)] grid place-items-center gold shrink-0">
+    <Mail size={22} />
+  </span>
+  <div className="min-w-0 flex-1">
+    <b className="font-display block mb-1">البريد الإلكتروني</b>
+    <small className="muted text-[11px] block">تواصل معنا</small>
+  </div>
+</motion.a>
 
         <motion.a
           href={INSTAGRAM_URL}
