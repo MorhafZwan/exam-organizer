@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   BookOpen, Plus, Download, Upload, CalendarDays, CheckCircle2,
-  Trash2, BrainCircuit, Sparkles, ArrowRight, Inbox
+  Trash2, BrainCircuit, Sparkles, ArrowRight, Inbox, Search as SearchIcon
 } from 'lucide-react';
 import { Stat, Modal, ConfirmModal, Progress, Field, EmptyState } from './ui';
+import Search from './Search';
 import {
   countdownLabel, daysDiff, materialProgress, materialStats, emptyMaterial, uid
 } from '../lib/helpers';
@@ -17,6 +18,7 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
   const [q, setQ] = useState('');
   const [answer, setAnswer] = useState('');
   const [busy, setBusy] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const avg = materials.length
     ? Math.round(materials.reduce((s, m) => s + materialProgress(m), 0) / materials.length)
@@ -81,13 +83,16 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         />
       </div>
 
-      {/* HEADER + EXPORT */}
+      {/* HEADER + ACTIONS */}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 className="font-extrabold text-xl font-display">موادي الدراسية</h2>
           <p className="muted text-xs">كل مادة ومسار تقدمها في مكان واحد</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          <button className="btn ghost text-sm" onClick={() => setSearchOpen(true)}>
+            <SearchIcon size={16} /> بحث
+          </button>
           <button className="btn ghost text-sm" onClick={exportData}>
             <Download size={16} /> تصدير JSON
           </button>
@@ -245,6 +250,9 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         title="حذف المادة"
         message={`سيتم حذف "${confirmDelete?.name}" وكل محتوياتها نهائيًا. هل أنت متأكد؟`}
       />
+
+      {/* SEARCH MODAL */}
+      <Search open={searchOpen} onClose={() => setSearchOpen(false)} materials={materials} />
     </div>
   );
 }
