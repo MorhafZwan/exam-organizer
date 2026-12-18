@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Trophy, AlertTriangle, CheckCircle2, BookOpen } from 'lucide-react';
+import { Settings, AlertTriangle, CheckCircle2, BookOpen } from 'lucide-react';
 import { calcLetterGrade, isFailedSubject } from '../lib/helpers';
 
 export default function AcademicYear({ year, materials, status, average, bySemester, onEditSettings }) {
@@ -26,7 +26,6 @@ export default function AcademicYear({ year, materials, status, average, bySemes
         </div>
       </div>
 
-      {/* حالة السنة */}
       <div className={`p-3 rounded-xl text-sm flex items-start gap-2 ${
         passed
           ? 'bg-green-500/10 text-green-500 border border-green-500/30'
@@ -49,10 +48,14 @@ export default function AcademicYear({ year, materials, status, average, bySemes
               {totalFailed > 0 && <span className="muted"> · قابل للتغيير</span>}
             </p>
           )}
+          {passed && average === null && (
+            <p className="text-xs mt-1 muted">
+              أدخل العلامات النهائية لحساب المعدل
+            </p>
+          )}
         </div>
       </div>
 
-      {/* الفصول */}
       {Object.keys(bySemester).sort().map((sem) => (
         <div key={sem} className="space-y-2">
           <h3 className="font-bold text-sm font-display flex items-center gap-2">
@@ -62,6 +65,7 @@ export default function AcademicYear({ year, materials, status, average, bySemes
             {bySemester[sem].map((m) => {
               const failed = isFailedSubject(m);
               const g = Number(m.finalGrade);
+              const hasGrade = Number.isFinite(g) && m.finalGrade !== '' && m.finalGrade !== undefined;
               return (
                 <Link
                   key={m.id}
@@ -70,7 +74,7 @@ export default function AcademicYear({ year, materials, status, average, bySemes
                 >
                   <span className="text-sm truncate">{m.name}</span>
                   <span className={`text-sm font-mono font-bold ${failed ? 'text-red-500' : 'gold'}`}>
-                    {Number.isFinite(g) ? g : '—'}
+                    {hasGrade ? g : '—'}
                   </span>
                 </Link>
               );
