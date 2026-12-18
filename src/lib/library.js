@@ -105,3 +105,44 @@ export async function getSemestersByYearNoTrack(yearId) {
   if (error) throw error;
   return data || [];
 }
+
+// ===== Full Subject =====
+export async function getSubjectFull(subjectId) {
+  const { data: subject, error: e1 } = await supabase
+    .from('subjects')
+    .select('*')
+    .eq('id', subjectId)
+    .single();
+  if (e1) throw e1;
+
+  const { data: semester, error: e2 } = await supabase
+    .from('semesters')
+    .select('*')
+    .eq('id', subject.semester_id)
+    .single();
+  if (e2) throw e2;
+
+  let year = null;
+  if (semester.year_id) {
+    const { data: y, error: e3 } = await supabase
+      .from('years')
+      .select('*')
+      .eq('id', semester.year_id)
+      .single();
+    if (e3) throw e3;
+    year = y;
+  }
+
+  let track = null;
+  if (semester.track_id) {
+    const { data: t, error: e4 } = await supabase
+      .from('tracks')
+      .select('*')
+      .eq('id', semester.track_id)
+      .single();
+    if (e4) throw e4;
+    track = t;
+  }
+
+  return { subject, semester, year, track };
+}
