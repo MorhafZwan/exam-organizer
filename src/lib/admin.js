@@ -118,3 +118,15 @@ export async function deletePdf(path) {
   if (!path) return;
   await supabase.storage.from('pdfs').remove([path]);
 }
+
+// ===== Tracks =====
+export async function addTrack(yearId, name) {
+  const { data, error } = await supabase
+    .from('tracks').insert({ year_id: yearId, name }).select().single();
+  if (error) throw error;
+  return data;
+}
+export async function deleteTrack(id) {
+  const { error } = await supabase.from('tracks').delete().eq('id', id);
+  if (error) throw error;
+}
