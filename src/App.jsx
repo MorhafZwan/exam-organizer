@@ -123,7 +123,7 @@ export default function App() {
   };
 
   const ai = async (action, content, question = '') => {
-    const r = await fetch('/.netlify/functions/ai', {
+     const r = await fetch('/api/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, content, question }),
