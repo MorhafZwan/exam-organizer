@@ -25,11 +25,13 @@ export default function Layout({ children, materials = [] }) {
     : 0;
 
   const navItems = [
-    { to: '/', icon: Home, label: 'الرئيسية' },
-    { to: '/today', icon: ListChecks, label: 'اليوم' },
-    { to: '/support', icon: LifeBuoy, label: 'الدعم' },
-    { to: '/settings', icon: Settings, label: 'الإعدادات' },
-  ];
+  { to: '/', icon: Home, label: 'الرئيسية' },
+  { to: '/today', icon: ListChecks, label: 'اليوم' },
+  { to: '/analytics', icon: BarChart3, label: 'الإحصائيات' },
+  { to: '/pomodoro', icon: Timer, label: 'بومودورو' },
+  { to: '/support', icon: LifeBuoy, label: 'الدعم' },
+  { to: '/settings', icon: Settings, label: 'الإعدادات' },
+];
 
   return (
     <div className="min-h-screen flex flex-col">
