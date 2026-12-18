@@ -76,13 +76,38 @@ export async function pdfToText(file) {
   const pdfjs = await import('pdfjs-dist');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+
+  if (file.size > 20 * 1024 * 1024) {
+    throw new Error('حجم الملف كبير جدًا (الحد 20MB).');
+  }
+
   const buf = await file.arrayBuffer();
-  const pdf = await pdfjs.getDocument({ data: buf }).promise;
+  let pdf;
+  try {
+    pdf = await pdfjs.getDocument({ data: buf, useSystemFonts: true }).promise;
+  } catch (e) {
+    throw new Error('تعذر فتح ملف PDF. قد يكون مشفّرًا أو تالفًا.');
+  }
+
+  if (pdf.numPages > 150) {
+    throw new Error('عدد الصفحات كبير جدًا (الحد 150 صفحة).');
+  }
+
   let text = '';
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-    text += content.items.map((x) => x.str).join(' ') + '\n\n';
+    const items = content.items || [];
+    let pageText = '';
+    for (const item of items) {
+      if (item.str && item.str.trim()) pageText += item.str + ' ';
+    }
+    text += pageText.trim() + '\n\n';
   }
-  return text.trim();
+
+  text = text.trim();
+  if (!text || text.length < 20) {
+    throw new Error('لم يتم العثور على نص قابل للاستخراج. الملف قد يكون صورة ممسوحة (Scan). اكتب النص يدويًا.');
+  }
+  return text;
 }
