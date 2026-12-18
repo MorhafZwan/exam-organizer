@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   GraduationCap, Home, Settings, Sun, Moon, ListChecks,
-  LifeBuoy, Menu, X, TrendingUp, BarChart3, Timer, User
+  LifeBuoy, Menu, X, TrendingUp, BarChart3, Timer, User, Library
 } from 'lucide-react';
 import { THEME_KEY, materialProgress } from '../lib/helpers';
 
@@ -27,6 +27,7 @@ export default function Layout({ children, materials = [] }) {
   const navItems = [
     { to: '/', icon: Home, label: 'الرئيسية' },
     { to: '/today', icon: ListChecks, label: 'اليوم' },
+    { to: '/library', icon: Library, label: 'المكتبة' },
     { to: '/profile', icon: User, label: 'الملف الشخصي' },
     { to: '/analytics', icon: BarChart3, label: 'الإحصائيات' },
     { to: '/pomodoro', icon: Timer, label: 'بومودورو' },
@@ -50,7 +51,7 @@ export default function Layout({ children, materials = [] }) {
             </span>
           </Link>
 
-          <nav className="hidden sm:flex gap-1.5 items-center">
+          <nav className="hidden sm:flex gap-1.5 items-center flex-wrap">
             {navItems.map(({ to, icon: Icon, label }) => {
               const active = location.pathname === to;
               return (
