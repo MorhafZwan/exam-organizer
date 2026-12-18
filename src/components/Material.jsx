@@ -3,11 +3,13 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   BookOpen, FlaskConical, Plus, Pencil, Trash2, Sparkles,
-  BrainCircuit, ArrowRight, FileText, X
+  BrainCircuit, ArrowRight, FileText, X, Trophy, AlertTriangle
 } from 'lucide-react';
 import { Modal, ConfirmModal, Progress, Field } from './ui';
 import {
-  countdownLabel, materialStats, tipForProgress, uid, pdfToText
+  countdownLabel, materialStats, tipForProgress, uid, pdfToText,
+  getTheoryDate, getPracticalDate, getPracticalStatus, calcFinalStatus,
+  calcLetterGrade, theoryProgress, practicalProgress
 } from '../lib/helpers';
 
 export default function Material({ materials, update, ai, toast }) {
@@ -20,6 +22,7 @@ export default function Material({ materials, update, ai, toast }) {
   const [explain, setExplain] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [showResults, setShowResults] = useState(false);
 
   if (!m) {
     return (
@@ -31,6 +34,12 @@ export default function Material({ materials, update, ai, toast }) {
 
   const list = m[tab];
   const stats = materialStats(m);
+  const theory = getTheoryDate(m);
+  const practical = getPracticalDate(m);
+  const practicalStatus = getPracticalStatus(m);
+  const finalStatus = calcFinalStatus(m);
+  const tProg = theoryProgress(m);
+  const pProg = practicalProgress(m);
 
   const saveLesson = (l) => {
     update(id, (x) => ({
@@ -47,24 +56,26 @@ export default function Material({ materials, update, ai, toast }) {
     setConfirmDelete(null);
   };
 
-  
-const runAI = async (action, l) => {
-  setBusy(true);
-  try {
-    const text = await ai(action, l.content);
-    if (action === 'quiz') {
-      const clean = text.replace(/^```json/i, '').replace(/```$/i, '').trim();
-      const j = JSON.parse(clean);
-      nav('/quiz', { state: { questions: j.questions || [], lessonId: l.id } });
-    } else {
-      setExplain({ title: l.title, text });
+  const updateField = (k, v) => update(id, (x) => ({ ...x, [k]: v }));
+
+  const runAI = async (action, l) => {
+    setBusy(true);
+    try {
+      const text = await ai(action, l.content);
+      if (action === 'quiz') {
+        const clean = text.replace(/^```json/i, '').replace(/```$/i, '').trim();
+        const j = JSON.parse(clean);
+        nav('/quiz', { state: { questions: j.questions || [], lessonId: l.id } });
+      } else {
+        setExplain({ title: l.title, text });
+      }
+    } catch (err) {
+      toast({ message: err.message || 'تعذر قراءة الاختبار.', type: 'error' });
+    } finally {
+      setBusy(false);
     }
-  } catch (err) {
-    toast({ message: err.message || 'تعذر قراءة الاختبار.', type: 'error' });
-  } finally {
-    setBusy(false);
-  }
-};
+  };
+
   return (
     <div className="space-y-5">
       <button className="btn ghost" onClick={() => nav('/')}>
@@ -76,18 +87,55 @@ const runAI = async (action, l) => {
         animate={{ opacity: 1, y: 0 }}
         className="card rounded-3xl p-6"
       >
-        <h1 className="text-2xl font-extrabold font-display">{m.name}</h1>
-        <p className="muted text-xs mt-2 font-mono">
-          {m.code} · الامتحان: {m.examDate || 'غير محدد'} · {countdownLabel(m.examDate)}
-        </p>
-
-        <div className="flex justify-between text-sm mt-6 mb-2">
-          <span className="muted">إنجاز المحتوى</span>
-          <b className="gold">{stats.progress}%</b>
+        <div className="flex justify-between items-start gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold font-display">{m.name}</h1>
+            <p className="muted text-xs mt-2 font-mono">{m.code}</p>
+          </div>
+          <button
+            className="btn ghost text-xs"
+            onClick={() => setShowResults(true)}
+          >
+            <Trophy size={15} /> النتائج
+          </button>
         </div>
-        <Progress value={stats.progress} />
+
+        {/* الامتحانات */}
+        <div className="grid grid-cols-2 gap-2 mt-4 text-xs">
+          <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
+            <span className="muted">النظري</span>
+            <b className="block mt-1 font-mono text-[11px]">{theory || 'غير محدد'}</b>
+            {theory && <small className="block muted text-[10px] mt-1">{countdownLabel(theory)}</small>}
+          </div>
+          <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
+            <span className="muted">العملي</span>
+            <b className="block mt-1 font-mono text-[11px]">{practical || 'غير محدد'}</b>
+            {practical && <small className="block muted text-[10px] mt-1">{countdownLabel(practical)}</small>}
+          </div>
+        </div>
+
+        {/* شريطا التقدم */}
+        <div className="mt-6 space-y-3">
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="muted">تقدم النظري</span>
+              <b className="gold">{tProg}%</b>
+            </div>
+            <Progress value={tProg} />
+          </div>
+          {m.practicals.length > 0 && (
+            <div>
+              <div className="flex justify-between text-xs mb-1">
+                <span className="muted">تقدم العملي</span>
+                <b className="gold">{pProg}%</b>
+              </div>
+              <Progress value={pProg} />
+            </div>
+          )}
+        </div>
+
         <div className="muted text-xs mt-3">
-          المتبقي {stats.remaining} عنصر · الوقت المتوقع {stats.estimatedHours} ساعة (تقديري)
+          المتبقي {stats.remaining} عنصر · الوقت المتوقع {stats.estimatedHours} ساعة
         </div>
         <p className="mt-4 p-3 rounded-xl bg-[var(--grass-soft)] text-sm text-[var(--grass)]">
           {tipForProgress(stats.progress)}
@@ -193,7 +241,62 @@ const runAI = async (action, l) => {
         </div>
       )}
 
-      {/* Modal: إضافة/تعديل محاضرة */}
+      {/* Modal: النتائج */}
+      <Modal open={showResults} onClose={() => setShowResults(false)} title={`نتائج ${m.name}`} maxWidth="32rem">
+        <div className="space-y-4">
+          {practicalStatus.status === 'blocked' ? (
+            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm">
+              <AlertTriangle size={18} className="inline mr-2" />
+              <b>راسب — محروم من الامتحان النظري</b>
+              <p className="mt-2 text-xs">
+                علامة العملي: {practicalStatus.grade}/{practicalStatus.max}
+                {' '}({practicalStatus.percent}%) — الحد الأدنى {practicalStatus.min}/{practicalStatus.max} (30%).
+              </p>
+            </div>
+          ) : (
+            <>
+              {m.practicalType !== 'none' && (
+                <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5">
+                  <h4 className="text-sm font-bold mb-2">علامة العملي</h4>
+                  <input
+                    type="number"
+                    className="field"
+                    value={m.practicalGrade ?? ''}
+                    onChange={(e) => updateField('practicalGrade', e.target.value)}
+                    placeholder={`من ${m.practicalMax || 30}`}
+                  />
+                  {practicalStatus.status === 'allowed' && (
+                    <p className="text-xs text-green-500 mt-2">
+                      ✓ مسموح بالتقدم للنظري
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5">
+                <h4 className="text-sm font-bold mb-2">العلامة النهائية (0–100)</h4>
+                <input
+                  type="number"
+                  className="field"
+                  value={m.finalGrade ?? ''}
+                  onChange={(e) => updateField('finalGrade', e.target.value)}
+                  placeholder="العلامة النهائية"
+                  min="0"
+                  max="100"
+                />
+                {m.finalGrade !== '' && m.finalGrade !== undefined && (
+                  <p className={`text-xs mt-2 ${finalStatus.status === 'passed' ? 'text-green-500' : 'text-red-500'}`}>
+                    {finalStatus.status === 'passed'
+                      ? `ناجح — ${finalStatus.letter}`
+                      : 'راسب'}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </Modal>
+
       {editing && (
         <LessonForm
           item={editing}
@@ -203,12 +306,10 @@ const runAI = async (action, l) => {
         />
       )}
 
-      {/* Modal: شرح */}
       <Modal open={!!explain} onClose={() => setExplain(null)} title={`شرح: ${explain?.title || ''}`}>
         <div className="whitespace-pre-wrap text-sm leading-8">{explain?.text}</div>
       </Modal>
 
-      {/* Confirm delete lesson */}
       <ConfirmModal
         open={!!confirmDelete}
         onClose={() => setConfirmDelete(null)}
