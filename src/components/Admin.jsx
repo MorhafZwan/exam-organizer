@@ -21,7 +21,6 @@ export default function Admin() {
   const [keyInput, setKeyInput] = useState('');
   const [error, setError] = useState('');
 
-  // State
   const [colleges, setColleges] = useState([]);
   const [selectedCollege, setSelectedCollege] = useState(null);
   const [years, setYears] = useState([]);
@@ -91,6 +90,9 @@ export default function Admin() {
     setSelectedCollege(c);
     setSelectedYear(null);
     setSelectedSemester(null);
+    setYears([]);
+    setSemesters([]);
+    setSubjects([]);
     setLoading(true);
     try {
       setYears(await getYears(c.id));
@@ -126,6 +128,8 @@ export default function Admin() {
   const selectYear = async (y) => {
     setSelectedYear(y);
     setSelectedSemester(null);
+    setSemesters([]);
+    setSubjects([]);
     setLoading(true);
     try {
       setSemesters(await getSemesters(y.id));
@@ -192,13 +196,40 @@ export default function Admin() {
     }
   };
 
-  const reset = () => {
+  // ===== Reset =====
+  const reset = async () => {
     setSelectedCollege(null);
     setSelectedYear(null);
     setSelectedSemester(null);
     setYears([]);
     setSemesters([]);
     setSubjects([]);
+    await loadColleges();
+  };
+
+  // ===== Breadcrumb navigation =====
+  const goToCollege = async () => {
+    if (!selectedCollege) return;
+    setSelectedYear(null);
+    setSelectedSemester(null);
+    setSemesters([]);
+    setSubjects([]);
+    try {
+      setYears(await getYears(selectedCollege.id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const goToYear = async () => {
+    if (!selectedYear) return;
+    setSelectedSemester(null);
+    setSubjects([]);
+    try {
+      setSemesters(await getSemesters(selectedYear.id));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   // ===== Login Screen =====
@@ -246,58 +277,58 @@ export default function Admin() {
       </div>
 
       {error && (
-        <div className="card rounded-2xl p-4 text-red-500 text-sm">{error}</div>
+        <div className="card rounded-2xl p-4 text-red-500 text-sm flex justify-between items-center">
+          <span>{error}</span>
+          <button className="btn ghost !p-2 !min-h-0 text-xs" onClick={() => setError('')}>✕</button>
+        </div>
       )}
-      
-      {/* Breadcrumb */}
-<div className="flex flex-wrap items-center gap-2 text-sm">
-  <button onClick={reset} className={`btn ghost text-xs ${!selectedCollege ? 'primary' : ''}`}>
-    الكليات
-  </button>
-  {selectedCollege && (
-    <>
-      <ChevronLeft size={14} className="muted" />
-      <button
-        onClick={() => {
-          setSelectedYear(null);
-          setSelectedSemester(null);
-          setYears([]);
-          setSemesters([]);
-          setSubjects([]);
-        }}
-        className="text-xs gold font-bold hover:underline"
-      >
-        {selectedCollege.name}
-      </button>
-    </>
-  )}
-  {selectedYear && (
-    <>
-      <ChevronLeft size={14} className="muted" />
-      <button
-        onClick={() => {
-          setSelectedSemester(null);
-          setSemesters([]);
-          setSubjects([]);
-        }}
-        className="text-xs gold font-bold hover:underline"
-      >
-        السنة {selectedYear.number}
-      </button>
-    </>
-  )}
-  {selectedSemester && (
-    <>
-      <ChevronLeft size={14} className="muted" />
-      <span className="text-xs gold font-bold">
-        الفصل {selectedSemester.number === 1 ? 'الأول' : 'الثاني'}
-      </span>
-    </>
-  )}
-</div>
+
+      {/* Breadcrumb — قابل للنقر */}
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <button
+          onClick={reset}
+          className={`btn ghost text-xs ${!selectedCollege ? 'primary' : ''}`}
+        >
+          الكليات
+        </button>
+        {selectedCollege && (
+          <>
+            <ChevronLeft size={14} className="muted" />
+            <button
+              onClick={goToCollege}
+              className="text-xs gold font-bold hover:underline"
+            >
+              {selectedCollege.name}
+            </button>
+          </>
+        )}
+        {selectedYear && (
+          <>
+            <ChevronLeft size={14} className="muted" />
+            <button
+              onClick={goToYear}
+              className="text-xs gold font-bold hover:underline"
+            >
+              السنة {selectedYear.number}
+            </button>
+          </>
+        )}
+        {selectedSemester && (
+          <>
+            <ChevronLeft size={14} className="muted" />
+            <span className="text-xs gold font-bold">
+              الفصل {selectedSemester.number === 1 ? 'الأول' : 'الثاني'}
+            </span>
+          </>
+        )}
+      </div>
+
+      {loading && (
+        <div className="card rounded-2xl p-8 text-center muted text-sm">جارٍ التحميل...</div>
+      )}
 
       {/* ===== Colleges list ===== */}
-      {!selectedCollege && (
+      {!selectedCollege && !loading && (
         <div className="card rounded-2xl p-5 space-y-3">
           <h2 className="font-bold font-display">الكليات</h2>
           <div className="flex gap-2">
@@ -314,10 +345,17 @@ export default function Admin() {
           <div className="space-y-2">
             {colleges.map((c) => (
               <div key={c.id} className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5">
-                <button onClick={() => selectCollege(c)} className="flex items-center gap-2 text-sm font-bold">
+                <button
+                  onClick={() => selectCollege(c)}
+                  className="flex items-center gap-2 text-sm font-bold hover:underline"
+                >
                   <GraduationCap size={16} className="gold" /> {c.name}
                 </button>
-                <button className="btn danger !p-2 !min-h-0" onClick={() => handleDeleteCollege(c.id)} aria-label="حذف">
+                <button
+                  className="btn danger !p-2 !min-h-0"
+                  onClick={() => handleDeleteCollege(c.id)}
+                  aria-label="حذف"
+                >
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -327,11 +365,15 @@ export default function Admin() {
       )}
 
       {/* ===== Years list ===== */}
-      {selectedCollege && !selectedYear && (
+      {selectedCollege && !selectedYear && !loading && (
         <div className="card rounded-2xl p-5 space-y-3">
           <h2 className="font-bold font-display">سنوات {selectedCollege.name}</h2>
           <div className="flex gap-2">
-            <select className="field !w-32" value={newNumber} onChange={(e) => setNewNumber(e.target.value)}>
+            <select
+              className="field !w-32"
+              value={newNumber}
+              onChange={(e) => setNewNumber(e.target.value)}
+            >
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>السنة {n}</option>
               ))}
@@ -343,8 +385,17 @@ export default function Admin() {
           <div className="space-y-2">
             {years.map((y) => (
               <div key={y.id} className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5">
-                <button onClick={() => selectYear(y)} className="text-sm font-bold">السنة {y.number}</button>
-                <button className="btn danger !p-2 !min-h-0" onClick={() => handleDeleteYear(y.id)} aria-label="حذف">
+                <button
+                  onClick={() => selectYear(y)}
+                  className="text-sm font-bold hover:underline"
+                >
+                  السنة {y.number}
+                </button>
+                <button
+                  className="btn danger !p-2 !min-h-0"
+                  onClick={() => handleDeleteYear(y.id)}
+                  aria-label="حذف"
+                >
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -354,11 +405,15 @@ export default function Admin() {
       )}
 
       {/* ===== Semesters list ===== */}
-      {selectedYear && !selectedSemester && (
+      {selectedYear && !selectedSemester && !loading && (
         <div className="card rounded-2xl p-5 space-y-3">
           <h2 className="font-bold font-display">فصول السنة {selectedYear.number}</h2>
           <div className="flex gap-2">
-            <select className="field !w-32" value={newNumber} onChange={(e) => setNewNumber(e.target.value)}>
+            <select
+              className="field !w-32"
+              value={newNumber}
+              onChange={(e) => setNewNumber(e.target.value)}
+            >
               <option value={1}>الفصل الأول</option>
               <option value={2}>الفصل الثاني</option>
             </select>
@@ -369,10 +424,17 @@ export default function Admin() {
           <div className="space-y-2">
             {semesters.map((s) => (
               <div key={s.id} className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5">
-                <button onClick={() => selectSemester(s)} className="text-sm font-bold">
+                <button
+                  onClick={() => selectSemester(s)}
+                  className="text-sm font-bold hover:underline"
+                >
                   الفصل {s.number === 1 ? 'الأول' : 'الثاني'}
                 </button>
-                <button className="btn danger !p-2 !min-h-0" onClick={() => handleDeleteSemester(s.id)} aria-label="حذف">
+                <button
+                  className="btn danger !p-2 !min-h-0"
+                  onClick={() => handleDeleteSemester(s.id)}
+                  aria-label="حذف"
+                >
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -382,7 +444,7 @@ export default function Admin() {
       )}
 
       {/* ===== Subjects list ===== */}
-      {selectedSemester && (
+      {selectedSemester && !loading && (
         <div className="card rounded-2xl p-5 space-y-3">
           <h2 className="font-bold font-display">
             مواد الفصل {selectedSemester.number === 1 ? 'الأول' : 'الثاني'}
@@ -403,7 +465,7 @@ export default function Admin() {
               <div key={sub.id} className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5">
                 <button
                   onClick={() => nav(`/admin/subject/${sub.id}`)}
-                  className="flex items-center gap-2 text-sm font-bold"
+                  className="flex items-center gap-2 text-sm font-bold hover:underline"
                 >
                   <BookOpen size={16} className="gold" /> {sub.name}
                 </button>
@@ -415,7 +477,11 @@ export default function Admin() {
                   >
                     <Settings size={14} />
                   </button>
-                  <button className="btn danger !p-2 !min-h-0" onClick={() => handleDeleteSubject(sub.id)} aria-label="حذف">
+                  <button
+                    className="btn danger !p-2 !min-h-0"
+                    onClick={() => handleDeleteSubject(sub.id)}
+                    aria-label="حذف"
+                  >
                     <Trash2 size={14} />
                   </button>
                 </div>
