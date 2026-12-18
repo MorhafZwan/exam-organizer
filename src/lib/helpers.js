@@ -111,3 +111,32 @@ export async function pdfToText(file) {
   }
   return text;
 }
+
+
+// سجل محاولات الاختبارات
+export const QUIZ_LOG_KEY = 'exam-assistant-quiz-log';
+
+export const readQuizLog = () => {
+  try {
+    const x = JSON.parse(localStorage.getItem(QUIZ_LOG_KEY) || '{}');
+    return typeof x === 'object' && x ? x : {};
+  } catch {
+    return {};
+  }
+};
+
+export const saveQuizAttempt = (log, lessonId, score, total) => {
+  const prev = log[lessonId] || { attempts: 0, best: 0, last: 0 };
+  return {
+    ...log,
+    [lessonId]: {
+      attempts: prev.attempts + 1,
+      best: Math.max(prev.best, score),
+      last: score,
+      total,
+      date: new Date().toISOString(),
+    },
+  };
+};
+
+export const getLessonLog = (log, lessonId) => log[lessonId] || null;
