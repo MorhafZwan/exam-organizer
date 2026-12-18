@@ -268,22 +268,28 @@ export const getFailedCount = (materials) =>
 
 export const calcSemesterAverage = (materials) => {
   if (!materials.length) return null;
-  const total = materials.reduce((s, m) => {
+  const graded = materials.filter(
+    (m) => Number.isFinite(Number(m.finalGrade)) && m.finalGrade !== '' && m.finalGrade !== undefined
+  );
+  if (!graded.length) return null;
+  const total = graded.reduce((s, m) => {
     const g = Number(m.finalGrade);
-    if (!Number.isFinite(g)) return s;
     return s + (isFailedSubject(m) ? 60 : g);
   }, 0);
-  return Math.round((total / materials.length) * 100) / 100;
+  return Math.round((total / graded.length) * 100) / 100;
 };
 
 export const calcYearAverage = (materials) => {
   if (!materials.length) return null;
-  const total = materials.reduce((s, m) => {
+  const graded = materials.filter(
+    (m) => Number.isFinite(Number(m.finalGrade)) && m.finalGrade !== '' && m.finalGrade !== undefined
+  );
+  if (!graded.length) return null;
+  const total = graded.reduce((s, m) => {
     const g = Number(m.finalGrade);
-    if (!Number.isFinite(g)) return s;
     return s + (isFailedSubject(m) ? 60 : g);
   }, 0);
-  return Math.round((total / materials.length) * 100) / 100;
+  return Math.round((total / graded.length) * 100) / 100;
 };
 
 export const getYearStatus = (materials, yearNumber, settings) => {
