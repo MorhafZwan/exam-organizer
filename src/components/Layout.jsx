@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   GraduationCap, Home, Settings, Sun, Moon, ListChecks,
-  LifeBuoy, Menu, X, TrendingUp, BarChart3, Timer, User, Library, Shield
+  LifeBuoy, Menu, X, TrendingUp, BarChart3, Timer, User, Library, Shield,Download
 } from 'lucide-react';
 import { THEME_KEY, materialProgress } from '../lib/helpers';
 
