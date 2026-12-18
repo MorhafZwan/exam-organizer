@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   BookOpen, Plus, Download, Upload, CalendarDays, CheckCircle2,
-  Trash2, BrainCircuit, Sparkles, ArrowRight
+  Trash2, BrainCircuit, Sparkles, ArrowRight, Inbox
 } from 'lucide-react';
-import { Stat, Modal, ConfirmModal, Progress, Field } from './ui';
+import { Stat, Modal, ConfirmModal, Progress, Field, EmptyState } from './ui';
 import {
   countdownLabel, daysDiff, materialProgress, materialStats, emptyMaterial, uid
 } from '../lib/helpers';
@@ -52,21 +52,21 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="rounded-3xl p-7 sm:p-10 border border-[var(--gold)]/25 relative overflow-hidden hero-bg"
+        className="rounded-3xl p-7 sm:p-10 relative overflow-hidden hero-bg"
       >
         <div className="relative z-10 max-w-2xl">
           <span className="gold text-xs font-bold tracking-wider uppercase">مساحتك الأكاديمية</span>
           <h1 className="text-3xl sm:text-5xl font-extrabold my-3 font-display leading-tight">
             خطتك تبدأ من هنا<span className="gradient-text">.</span>
           </h1>
-          <p className="muted mb-7 text-sm sm:text-base leading-relaxed">
+          <p className="hero-sub mb-7 text-sm sm:text-base leading-relaxed">
             رتّب محاضراتك، راقب إنجازك، واستعد لكل امتحان بخطوات واضحة.
           </p>
           <button className="btn primary" onClick={() => setShowForm(true)}>
             <Plus size={18} /> إضافة مادة جديدة
           </button>
         </div>
-        <BookOpen className="absolute left-5 top-6 opacity-[.07] text-white" size={200} />
+        <BookOpen className="hero-icon absolute left-5 top-6" size={200} />
       </motion.section>
 
       {/* STATS */}
@@ -109,18 +109,16 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
 
       {/* EMPTY STATE أو CARDS */}
       {!materials.length ? (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="card rounded-3xl p-10 text-center"
-        >
-          <BookOpen className="gold mx-auto mb-4" size={44} />
-          <h3 className="font-bold text-lg font-display">لم تضف أي مادة بعد</h3>
-          <p className="muted text-sm my-3">ابدأ بإضافة أول مادة ثم أضف محاضراتها وجلساتها العملية.</p>
-          <button className="btn primary mx-auto" onClick={() => setShowForm(true)}>
-            <Plus size={17} /> إضافة أول مادة
-          </button>
-        </motion.div>
+        <EmptyState
+          icon={<Inbox size={44} />}
+          title="لم تضف أي مادة بعد"
+          description="ابدأ بإضافة أول مادة ثم أضف محاضراتها وجلساتها العملية."
+          action={
+            <button className="btn primary mx-auto" onClick={() => setShowForm(true)}>
+              <Plus size={17} /> إضافة أول مادة
+            </button>
+          }
+        />
       ) : (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {materials.map((m, idx) => {
@@ -156,13 +154,13 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 my-5 text-xs">
-                    <div className="bg-white/5 rounded-xl p-3">
+                    <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
                       <span className="muted">موعد الامتحان</span>
                       <b className="block mt-1 font-mono text-[11px]">{m.examDate || 'غير محدد'}</b>
                     </div>
-                    <div className="bg-white/5 rounded-xl p-3">
+                    <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
                       <span className="muted">العد التنازلي</span>
-                      <b className={`block mt-1 ${soon ? 'text-amber-400' : 'gold'}`}>
+                      <b className={`block mt-1 ${soon ? 'text-amber-500' : 'gold'}`}>
                         {countdownLabel(m.examDate)}
                       </b>
                     </div>
@@ -222,7 +220,7 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
           <motion.p
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 p-4 rounded-xl bg-black/20 whitespace-pre-wrap text-sm leading-8"
+            className="mt-4 p-4 rounded-xl bg-black/10 dark:bg-black/20 whitespace-pre-wrap text-sm leading-8"
           >
             {answer}
           </motion.p>
