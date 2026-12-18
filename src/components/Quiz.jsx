@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BrainCircuit, RotateCcw, CheckCircle2, XCircle } from 'lucide-react';
+import { BrainCircuit, RotateCcw, CheckCircle2, XCircle, Trophy } from 'lucide-react';
+import { readQuizLog, saveQuizAttempt } from '../lib/helpers';
 
 export default function Quiz() {
   const loc = useLocation();
   const nav = useNavigate();
   const qs = loc.state?.questions || [];
+  const lessonId = loc.state?.lessonId || null;
   const [ans, setAns] = useState({});
   const [sent, setSent] = useState(false);
 
@@ -31,6 +33,15 @@ export default function Quiz() {
     }
     return s + (Number(ans[i]) === Number(q.answer) ? 1 : 0);
   }, 0);
+
+  const submit = () => {
+    setSent(true);
+    if (lessonId) {
+      const log = readQuizLog();
+      const newLog = saveQuizAttempt(log, lessonId, score, qs.length);
+      localStorage.setItem('exam-assistant-quiz-log', JSON.stringify(newLog));
+    }
+  };
 
   return (
     <div className="max-w-3xl mx-auto space-y-4">
@@ -136,6 +147,7 @@ export default function Quiz() {
           animate={{ opacity: 1, scale: 1 }}
           className="card rounded-2xl p-6 text-center"
         >
+          <Trophy className="gold mx-auto mb-2" size={36} />
           <b className="text-4xl gold font-display">{score} / {qs.length}</b>
           <p className="muted my-3">نتيجتك</p>
           <button
@@ -151,7 +163,7 @@ export default function Quiz() {
       ) : (
         <button
           className="btn primary w-full"
-          onClick={() => setSent(true)}
+          onClick={submit}
           disabled={Object.keys(ans).length < qs.length}
         >
           {Object.keys(ans).length < qs.length
