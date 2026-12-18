@@ -64,7 +64,7 @@ export function Modal({ open, onClose, title, children, maxWidth = '42rem' }) {
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
           >
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 sticky top-0 bg-[var(--card-bg)] backdrop-blur-xl pb-3 -mx-6 px-6 -mt-6 pt-6 border-b border-[var(--card-border)] z-10">
               <h3 className="font-bold text-xl font-display">{title}</h3>
               <button
                 type="button"
@@ -112,7 +112,7 @@ export function Toast({ toast, onClose }) {
       initial={{ opacity: 0, y: 30, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 20 }}
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[80] card rounded-2xl p-4 flex gap-3 items-start shadow-glow"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[200] card rounded-2xl p-4 flex gap-3 items-start shadow-glow"
     >
       <Icon className={toast.type === 'error' ? 'text-red-400' : 'gold'} size={20} />
       <span className="text-sm flex-1">{toast.message}</span>
