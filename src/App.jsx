@@ -125,11 +125,11 @@ export default function App() {
     }
   };
 
-  const ai = async (action, content, question = '') => {
+  const ai = async (action, content, question = '', pdfBase64 = '') => {
     const r = await fetch('/api/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, content, question }),
+      body: JSON.stringify({ action, content, question, pdfBase64 }),
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'تعذر تنفيذ طلب الذكاء الاصطناعي.');
