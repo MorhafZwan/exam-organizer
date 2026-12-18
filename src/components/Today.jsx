@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CalendarCheck, BookOpen, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
 import {
-  countdownLabel, daysDiff, materialStats, getTheoryDate, getPracticalDate, getNextExam
+  countdownLabel, daysDiff, materialStats, getTheoryDate, getPracticalDate
 } from '../lib/helpers';
 
 export default function Today({ materials }) {
