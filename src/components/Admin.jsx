@@ -2,14 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Shield, Plus, Trash2, ChevronLeft, GraduationCap, BookOpen,
-  Settings, LogOut, Lock
+  Settings, LogOut, Lock, Layers
 } from 'lucide-react';
 import {
-  getColleges, getYears, getSemesters, getSubjects
+  getColleges, getYears, getSemesters, getSubjects,
+  getTracks, getSemestersByTrack
 } from '../lib/library';
 import {
   addCollege, deleteCollege, addYear, deleteYear,
-  addSemester, deleteSemester, addSubject, deleteSubject
+  addSemester, deleteSemester, addSubject, deleteSubject,
+  addTrack, deleteTrack
 } from '../lib/admin';
 
 const ADMIN_KEY = import.meta.env.VITE_ADMIN_KEY || 'admin';
@@ -23,11 +25,18 @@ export default function Admin() {
 
   const [colleges, setColleges] = useState([]);
   const [selectedCollege, setSelectedCollege] = useState(null);
+
   const [years, setYears] = useState([]);
   const [selectedYear, setSelectedYear] = useState(null);
+
+  const [tracks, setTracks] = useState([]);
+  const [selectedTrack, setSelectedTrack] = useState(null);
+
   const [semesters, setSemesters] = useState([]);
   const [selectedSemester, setSelectedSemester] = useState(null);
+
   const [subjects, setSubjects] = useState([]);
+
   const [newName, setNewName] = useState('');
   const [newNumber, setNewNumber] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -89,8 +98,10 @@ export default function Admin() {
   const selectCollege = async (c) => {
     setSelectedCollege(c);
     setSelectedYear(null);
+    setSelectedTrack(null);
     setSelectedSemester(null);
     setYears([]);
+    setTracks([]);
     setSemesters([]);
     setSubjects([]);
     setLoading(true);
@@ -127,12 +138,57 @@ export default function Admin() {
 
   const selectYear = async (y) => {
     setSelectedYear(y);
+    setSelectedTrack(null);
+    setSelectedSemester(null);
+    setTracks([]);
+    setSemesters([]);
+    setSubjects([]);
+    setLoading(true);
+    try {
+      const t = await getTracks(y.id);
+      setTracks(t);
+      if (!t.length) {
+        // لا توجد تخصصات → جلب الفصول مباشرة
+        const s = await getSemesters(y.id);
+        setSemesters(s.filter((x) => !x.track_id));
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ===== Tracks =====
+  const handleAddTrack = async () => {
+    if (!selectedYear || !newName.trim()) return;
+    try {
+      await addTrack(selectedYear.id, newName.trim());
+      setNewName('');
+      setTracks(await getTracks(selectedYear.id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleDeleteTrack = async (id) => {
+    if (!confirm('حذف التخصص وكل ما بداخله؟')) return;
+    try {
+      await deleteTrack(id);
+      setTracks(await getTracks(selectedYear.id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const selectTrack = async (t) => {
+    setSelectedTrack(t);
     setSelectedSemester(null);
     setSemesters([]);
     setSubjects([]);
     setLoading(true);
     try {
-      setSemesters(await getSemesters(y.id));
+      setSemesters(await getSemestersByTrack(t.id));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -144,9 +200,15 @@ export default function Admin() {
   const handleAddSemester = async () => {
     if (!selectedYear) return;
     try {
-      await addSemester(selectedYear.id, +newNumber);
+      const trackId = selectedTrack ? selectedTrack.id : null;
+      await addSemester(selectedYear.id, +newNumber, trackId);
       setNewNumber(1);
-      setSemesters(await getSemesters(selectedYear.id));
+      if (selectedTrack) {
+        setSemesters(await getSemestersByTrack(selectedTrack.id));
+      } else {
+        const all = await getSemesters(selectedYear.id);
+        setSemesters(all.filter((x) => !x.track_id));
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -156,7 +218,12 @@ export default function Admin() {
     if (!confirm('حذف الفصل؟')) return;
     try {
       await deleteSemester(id);
-      setSemesters(await getSemesters(selectedYear.id));
+      if (selectedTrack) {
+        setSemesters(await getSemestersByTrack(selectedTrack.id));
+      } else {
+        const all = await getSemesters(selectedYear.id);
+        setSemesters(all.filter((x) => !x.track_id));
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -196,22 +263,25 @@ export default function Admin() {
     }
   };
 
-  // ===== Reset =====
-  const reset = async () => {
+  // ===== Breadcrumb navigation =====
+  const goToRoot = async () => {
     setSelectedCollege(null);
     setSelectedYear(null);
+    setSelectedTrack(null);
     setSelectedSemester(null);
     setYears([]);
+    setTracks([]);
     setSemesters([]);
     setSubjects([]);
     await loadColleges();
   };
 
-  // ===== Breadcrumb navigation =====
   const goToCollege = async () => {
     if (!selectedCollege) return;
     setSelectedYear(null);
+    setSelectedTrack(null);
     setSelectedSemester(null);
+    setTracks([]);
     setSemesters([]);
     setSubjects([]);
     try {
@@ -223,10 +293,28 @@ export default function Admin() {
 
   const goToYear = async () => {
     if (!selectedYear) return;
+    setSelectedTrack(null);
+    setSelectedSemester(null);
+    setSemesters([]);
+    setSubjects([]);
+    try {
+      const t = await getTracks(selectedYear.id);
+      setTracks(t);
+      if (!t.length) {
+        const s = await getSemesters(selectedYear.id);
+        setSemesters(s.filter((x) => !x.track_id));
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const goToTrack = async () => {
+    if (!selectedTrack) return;
     setSelectedSemester(null);
     setSubjects([]);
     try {
-      setSemesters(await getSemesters(selectedYear.id));
+      setSemesters(await getSemestersByTrack(selectedTrack.id));
     } catch (err) {
       setError(err.message);
     }
@@ -283,10 +371,10 @@ export default function Admin() {
         </div>
       )}
 
-      {/* Breadcrumb — قابل للنقر */}
+      {/* Breadcrumb */}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <button
-          onClick={reset}
+          onClick={goToRoot}
           className={`btn ghost text-xs ${!selectedCollege ? 'primary' : ''}`}
         >
           الكليات
@@ -310,6 +398,17 @@ export default function Admin() {
               className="text-xs gold font-bold hover:underline"
             >
               السنة {selectedYear.number}
+            </button>
+          </>
+        )}
+        {selectedTrack && (
+          <>
+            <ChevronLeft size={14} className="muted" />
+            <button
+              onClick={goToTrack}
+              className="text-xs gold font-bold hover:underline"
+            >
+              {selectedTrack.name}
             </button>
           </>
         )}
@@ -404,10 +503,117 @@ export default function Admin() {
         </div>
       )}
 
-      {/* ===== Semesters list ===== */}
-      {selectedYear && !selectedSemester && !loading && (
+      {/* ===== Tracks list (إذا السنة فيها تخصصات) ===== */}
+      {selectedYear && !selectedTrack && !selectedSemester && !loading && (
+        <>
+          {tracks.length > 0 ? (
+            <div className="card rounded-2xl p-5 space-y-3">
+              <h2 className="font-bold font-display flex items-center gap-2">
+                <Layers size={18} className="gold" /> تخصصات السنة {selectedYear.number}
+              </h2>
+              <div className="flex gap-2">
+                <input
+                  className="field flex-1"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="اسم التخصص الجديد"
+                />
+                <button className="btn primary" onClick={handleAddTrack}>
+                  <Plus size={16} /> إضافة
+                </button>
+              </div>
+              <div className="space-y-2">
+                {tracks.map((t) => (
+                  <div key={t.id} className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5">
+                    <button
+                      onClick={() => selectTrack(t)}
+                      className="text-sm font-bold hover:underline"
+                    >
+                      {t.name}
+                    </button>
+                    <button
+                      className="btn danger !p-2 !min-h-0"
+                      onClick={() => handleDeleteTrack(t.id)}
+                      aria-label="حذف"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="card rounded-2xl p-5 space-y-3">
+              <div className="flex justify-between items-center gap-3 flex-wrap">
+                <h2 className="font-bold font-display">هل لهذه السنة تخصصات؟</h2>
+                <button className="btn ghost text-xs" onClick={() => {
+                  setNewName('');
+                  setTracks([]);
+                }}>
+                  إضافة تخصص
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  className="field flex-1"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="اسم التخصص الجديد"
+                />
+                <button className="btn primary" onClick={handleAddTrack}>
+                  <Plus size={16} /> إضافة
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* الفصول إذا لا توجد تخصصات */}
+          {tracks.length === 0 && (
+            <div className="card rounded-2xl p-5 space-y-3">
+              <h2 className="font-bold font-display">فصول السنة {selectedYear.number}</h2>
+              <div className="flex gap-2">
+                <select
+                  className="field !w-32"
+                  value={newNumber}
+                  onChange={(e) => setNewNumber(e.target.value)}
+                >
+                  <option value={1}>الفصل الأول</option>
+                  <option value={2}>الفصل الثاني</option>
+                </select>
+                <button className="btn primary" onClick={handleAddSemester}>
+                  <Plus size={16} /> إضافة
+                </button>
+              </div>
+              <div className="space-y-2">
+                {semesters.map((s) => (
+                  <div key={s.id} className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5">
+                    <button
+                      onClick={() => selectSemester(s)}
+                      className="text-sm font-bold hover:underline"
+                    >
+                      الفصل {s.number === 1 ? 'الأول' : 'الثاني'}
+                    </button>
+                    <button
+                      className="btn danger !p-2 !min-h-0"
+                      onClick={() => handleDeleteSemester(s.id)}
+                      aria-label="حذف"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* ===== Semesters (بعد اختيار تخصص) ===== */}
+      {selectedTrack && !selectedSemester && !loading && (
         <div className="card rounded-2xl p-5 space-y-3">
-          <h2 className="font-bold font-display">فصول السنة {selectedYear.number}</h2>
+          <h2 className="font-bold font-display">
+            فصول {selectedTrack.name}
+          </h2>
           <div className="flex gap-2">
             <select
               className="field !w-32"
