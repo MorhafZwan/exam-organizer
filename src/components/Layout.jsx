@@ -41,6 +41,7 @@ export default function Layout({ children, materials = [] }) {
     { to: '/profile', icon: User, label: 'الملف الشخصي' },
     { to: '/analytics', icon: BarChart3, label: 'الإحصائيات' },
     { to: '/pomodoro', icon: Timer, label: 'بومودورو' },
+     { to: '/download', icon: Download, label: 'تحميل التطبيق' },
     { to: '/support', icon: LifeBuoy, label: 'الدعم' },
     { to: '/settings', icon: Settings, label: 'الإعدادات' },
   ];
