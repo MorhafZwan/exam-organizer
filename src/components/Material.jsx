@@ -58,7 +58,21 @@ export default function Material({ materials, update, ai, toast }) {
     setConfirmDelete(null);
   };
 
-  const updateField = (k, v) => update(id, (x) => ({ ...x, [k]: v }));
+  const updateField = (k, v) => {
+  // التحقق من الحدود
+  if (k === 'practicalGrade') {
+    const max = m.practicalMax || 20;
+    const num = Number(v);
+    if (v !== '' && (isNaN(num) || num < 0 || num > max)) return;
+    v = v === '' ? '' : num;
+  }
+  if (k === 'finalGrade') {
+    const num = Number(v);
+    if (v !== '' && (isNaN(num) || num < 0 || num > 100)) return;
+    v = v === '' ? '' : num;
+  }
+  update(id, (x) => ({ ...x, [k]: v }));
+};
 
   const runAI = async (action, l) => {
     setBusy(true);
