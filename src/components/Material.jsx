@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { Modal, ConfirmModal, Progress, Field } from './ui';
 import {
-  countdownLabel, materialStats, tipForProgress, uid, pdfToText,
+  countdownLabel, materialStats, tipForProgress, uid,
   getTheoryDate, getPracticalDate, getPracticalStatus, calcFinalStatus,
   theoryProgress, practicalProgress
 } from '../lib/helpers';
@@ -119,7 +119,7 @@ export default function Material({ materials, update, ai, toast }) {
           <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs flex items-start gap-2">
             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
             <div>
-              <b>أنت محروم من الامتحان النظري</b>
+              <b>محروم من الامتحان النظري</b>
               <p className="mt-1 text-[11px]">
                 علامة العملي: {practicalStatus.grade}/{practicalStatus.max} ({practicalStatus.percent}%)
                 — الحد الأدنى {practicalStatus.min}/{practicalStatus.max} (30%).
@@ -264,73 +264,60 @@ export default function Material({ materials, update, ai, toast }) {
         </div>
       )}
 
+      {/* نافذة النتائج */}
       <Modal open={showResults} onClose={() => setShowResults(false)} title={`نتائج ${m.name}`} maxWidth="32rem">
-        <div className="space-y-4">
-          {practicalStatus.status === 'blocked' ? (
-            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm">
-              <AlertTriangle size={18} className="inline mr-2" />
-              <b>راسب — محروم من الامتحان النظري</b>
-              <p className="mt-2 text-xs">
-                علامة العملي: {practicalStatus.grade}/{practicalStatus.max}
-                {' '}({practicalStatus.percent}%) — الحد الأدنى {practicalStatus.min}/{practicalStatus.max} (30%).
-              </p>
-              <p className="mt-2 text-xs">لا يمكنك إدخال علامة النهائي. أعِد المادة في السنة التالية.</p>
-            </div>
-          ) : practicalStatus.status === 'pending' && practicalType !== 'none' ? (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 text-sm">
-              <b>أدخل علامة العملي أولًا</b>
-              <p className="mt-1 text-xs">سيتم تحديد ما إذا كنت مسموحًا بالتقدم للنظري.</p>
+        <div className="space-y-4 mt-2">
+          {practicalType !== 'none' && (
+            <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5">
+              <h4 className="text-sm font-bold mb-2">علامة العملي (من {m.practicalMax || 20})</h4>
               <input
                 type="number"
-                className="field mt-3"
+                className="field"
                 value={m.practicalGrade ?? ''}
                 onChange={(e) => updateField('practicalGrade', e.target.value)}
-                placeholder={`من ${m.practicalMax || 20}`}
+                placeholder={`0 – ${m.practicalMax || 20}`}
+                min="0"
+                max={m.practicalMax || 20}
               />
-            </div>
-          ) : (
-            <>
-              {practicalType !== 'none' && (
-                <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5">
-                  <h4 className="text-sm font-bold mb-2">علامة العملي</h4>
-                  <input
-                    type="number"
-                    className="field"
-                    value={m.practicalGrade ?? ''}
-                    onChange={(e) => updateField('practicalGrade', e.target.value)}
-                    placeholder={`من ${m.practicalMax || 20}`}
-                  />
-                  {practicalStatus.status === 'allowed' && (
-                    <p className="text-xs text-green-500 mt-2 flex items-center gap-1">
-                      <CheckCircle2 size={14} /> مسموح بالتقدم للنظري
-                    </p>
-                  )}
+              {practicalStatus.status === 'blocked' && (
+                <div className="mt-3 p-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs">
+                  <AlertTriangle size={14} className="inline mr-1" />
+                  <b>محروم</b> — علامتك {practicalStatus.grade}/{practicalStatus.max} ({practicalStatus.percent}%)
+                  أقل من الحد الأدنى {practicalStatus.min} (30%).
+                  <br />
+                  <span className="text-[10px]">عدّل العلامة إذا كانت خاطئة. إذا كانت صحيحة، ستُعاد المادة.</span>
                 </div>
               )}
-
-              <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5">
-                <h4 className="text-sm font-bold mb-2">العلامة النهائية (0–100)</h4>
-                <input
-                  type="number"
-                  className="field"
-                  value={m.finalGrade ?? ''}
-                  onChange={(e) => updateField('finalGrade', e.target.value)}
-                  placeholder="العلامة النهائية"
-                  min="0"
-                  max="100"
-                />
-                {m.finalGrade !== '' && m.finalGrade !== undefined && (
-                  <p className={`text-xs mt-2 flex items-center gap-1 ${finalStatus.status === 'passed' ? 'text-green-500' : 'text-red-500'}`}>
-                    {finalStatus.status === 'passed' ? (
-                      <><CheckCircle2 size={14} /> ناجح — {finalStatus.letter}</>
-                    ) : (
-                      <><AlertTriangle size={14} /> راسب</>
-                    )}
-                  </p>
-                )}
-              </div>
-            </>
+              {practicalStatus.status === 'allowed' && (
+                <div className="mt-3 p-2 rounded-xl bg-green-500/10 border border-green-500/30 text-green-500 text-xs">
+                  <CheckCircle2 size={14} className="inline mr-1" />
+                  <b>مسموح</b> — علامتك {practicalStatus.grade}/{practicalStatus.max} ({practicalStatus.percent}%).
+                </div>
+              )}
+            </div>
           )}
+
+          <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5">
+            <h4 className="text-sm font-bold mb-2">العلامة النهائية (0–100)</h4>
+            <input
+              type="number"
+              className="field"
+              value={m.finalGrade ?? ''}
+              onChange={(e) => updateField('finalGrade', e.target.value)}
+              placeholder="العلامة النهائية"
+              min="0"
+              max="100"
+            />
+            {m.finalGrade !== '' && m.finalGrade !== undefined && (
+              <p className={`text-xs mt-2 flex items-center gap-1 ${finalStatus.status === 'passed' ? 'text-green-500' : 'text-red-500'}`}>
+                {finalStatus.status === 'passed' ? (
+                  <><CheckCircle2 size={14} /> ناجح — {finalStatus.letter}</>
+                ) : (
+                  <><AlertTriangle size={14} /> راسب</>
+                )}
+              </p>
+            )}
+          </div>
         </div>
       </Modal>
 
@@ -396,7 +383,7 @@ function LessonForm({ item, practical, onClose, onSave, ai }) {
   return (
     <Modal open={true} onClose={onClose} title={item.title ? 'تعديل المحتوى' : 'إضافة محتوى'}>
       <form
-        className="space-y-3"
+        className="space-y-3 mt-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (!v.title.trim()) return;
