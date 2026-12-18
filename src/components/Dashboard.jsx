@@ -10,7 +10,7 @@ import Search from './Search';
 import {
   countdownLabel, daysDiff, materialProgress, materialStats, emptyMaterial, uid,
   getTheoryDate, getPracticalDate, getPracticalStatus, calcFinalStatus,
-  calcLetterGrade, getNextExam
+  getNextExam
 } from '../lib/helpers';
 
 export default function Dashboard({ materials, add, remove, exportData, importData, ai, toast }) {
@@ -163,7 +163,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
                     </button>
                   </div>
 
-                  {/* الامتحانات */}
                   <div className="grid grid-cols-2 gap-2 my-4 text-xs">
                     <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
                       <span className="muted">نظري</span>
@@ -181,7 +180,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
                     </div>
                   </div>
 
-                  {/* النتيجة */}
                   {finalStatus.status !== 'pending' && (
                     <div className={`mb-3 p-2 rounded-xl text-xs text-center ${
                       finalStatus.status === 'passed'
@@ -279,7 +277,7 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
 }
 
 function MaterialFormInline({ onSave }) {
-  const [v, setV] = useState(emptyMaterial);
+  const [v, setV] = useState({ ...emptyMaterial, practicalMax: 20 });
   const f = (k, x) => setV((p) => ({ ...p, [k]: x }));
 
   return (
@@ -302,7 +300,17 @@ function MaterialFormInline({ onSave }) {
         <Field label="رمز المادة" value={v.code} change={(x) => f('code', x)} />
         <Field label="تاريخ الامتحان النظري" type="date" value={v.theoryExamDate} change={(x) => f('theoryExamDate', x)} />
         <Field label="تاريخ الامتحان العملي" type="date" value={v.practicalExamDate} change={(x) => f('practicalExamDate', x)} />
-        <Field label="العلامة القصوى للعملي" type="number" value={v.practicalMax} change={(x) => f('practicalMax', x)} />
+        <label className="block text-xs muted space-y-2">
+          العلامة القصوى للعملي
+          <select
+            className="field"
+            value={v.practicalMax}
+            onChange={(e) => f('practicalMax', +e.target.value)}
+          >
+            <option value={20}>20</option>
+            <option value={30}>30</option>
+          </select>
+        </label>
         <Field label="عدد المحاضرات المخطط" type="number" value={v.plannedLectures} change={(x) => f('plannedLectures', x)} />
         <Field label="عدد جلسات العملي" type="number" value={v.plannedPracticals} change={(x) => f('plannedPracticals', x)} />
         <label className="text-xs muted">
