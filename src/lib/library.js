@@ -73,3 +73,35 @@ export async function uploadPdf(file, path) {
   if (error) throw error;
   return data.path;
 }
+
+// ===== Tracks =====
+export async function getTracks(yearId) {
+  const { data, error } = await supabase
+    .from('tracks')
+    .select('*')
+    .eq('year_id', yearId)
+    .order('name');
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getSemestersByTrack(trackId) {
+  const { data, error } = await supabase
+    .from('semesters')
+    .select('*')
+    .eq('track_id', trackId)
+    .order('number');
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getSemestersByYearNoTrack(yearId) {
+  const { data, error } = await supabase
+    .from('semesters')
+    .select('*')
+    .eq('year_id', yearId)
+    .is('track_id', null)
+    .order('number');
+  if (error) throw error;
+  return data || [];
+}
