@@ -1,26 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { GraduationCap, Home, Settings, Sun, Moon, ListChecks } from 'lucide-react';
-import { THEME_KEY } from '../lib/helpers';
+import {
+  GraduationCap, Home, Settings, Sun, Moon, ListChecks,
+  LifeBuoy, Menu, X, TrendingUp
+} from 'lucide-react';
+import { THEME_KEY, materialProgress } from '../lib/helpers';
 
-export default function Layout({ children }) {
+export default function Layout({ children, materials = [] }) {
   const location = useLocation();
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || 'dark');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  const avg = materials.length
+    ? Math.round(materials.reduce((s, m) => s + materialProgress(m), 0) / materials.length)
+    : 0;
+
   const navItems = [
     { to: '/', icon: Home, label: 'الرئيسية' },
     { to: '/today', icon: ListChecks, label: 'اليوم' },
+    { to: '/support', icon: LifeBuoy, label: 'الدعم' },
     { to: '/settings', icon: Settings, label: 'الإعدادات' },
   ];
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[var(--bg-2)]/80 backdrop-blur-xl">
+      {/* HEADER */}
+      <header className="sticky top-0 z-40 border-b border-[var(--card-border)] bg-[var(--bg-2)]/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto p-3 flex justify-between items-center gap-3">
           <Link to="/" className="flex gap-3 items-center min-w-0">
             <span className="w-11 h-11 rounded-2xl grid place-items-center btn primary !min-h-0 !p-0 shrink-0">
@@ -33,7 +47,9 @@ export default function Layout({ children }) {
               </small>
             </span>
           </Link>
-          <nav className="flex gap-1.5 items-center">
+
+          {/* Desktop nav */}
+          <nav className="hidden sm:flex gap-1.5 items-center">
             {navItems.map(({ to, icon: Icon, label }) => {
               const active = location.pathname === to;
               return (
@@ -41,9 +57,8 @@ export default function Layout({ children }) {
                   key={to}
                   to={to}
                   aria-label={label}
-                  className={`btn !p-2 !min-h-0 ${
-                    active ? 'primary' : 'ghost'
-                  }`}
+                  title={label}
+                  className={`btn !p-2 !min-h-0 ${active ? 'primary' : 'ghost'}`}
                 >
                   <Icon size={18} />
                 </Link>
@@ -58,27 +73,89 @@ export default function Layout({ children }) {
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
           </nav>
+
+          {/* Mobile menu button */}
+          <div className="flex sm:hidden gap-1.5 items-center">
+            <button
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="btn ghost !p-2 !min-h-0"
+              aria-label="تبديل الثيم"
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              className="btn ghost !p-2 !min-h-0"
+              aria-label="القائمة"
+            >
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
+
+        {/* Global progress bar */}
+        {materials.length > 0 && (
+          <div className="max-w-7xl mx-auto px-3 pb-2 flex items-center gap-2 text-[11px] muted">
+            <TrendingUp size={12} className="gold" />
+            <span>التقدم العام</span>
+            <div className="flex-1 track !h-1.5">
+              <div className="fill" style={{ width: `${avg}%` }} />
+            </div>
+            <b className="gold font-mono">{avg}%</b>
+          </div>
+        )}
+
+        {/* Mobile menu */}
+        {menuOpen && (
+          <div className="sm:hidden border-t border-[var(--card-border)] bg-[var(--bg-2)]/95 backdrop-blur-xl">
+            <div className="p-3 grid grid-cols-2 gap-2">
+              {navItems.map(({ to, icon: Icon, label }) => {
+                const active = location.pathname === to;
+                return (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={`btn ${active ? 'primary' : 'ghost'} text-sm`}
+                  >
+                    <Icon size={16} /> {label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </header>
 
-      <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1">{children}</main>
+      {/* MAIN */}
+      <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 relative z-10">
+        {children}
+      </main>
 
-      <footer className="border-t border-white/10 mt-auto">
-        <div className="max-w-7xl mx-auto p-5 flex justify-between items-center gap-3 text-xs muted">
-          <span>المساعد الامتحاني © 2026</span>
-          <a
-            className="hover:text-[var(--gold)] transition-colors"
-            href="https://www.instagram.com/morhafzwan"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="إنستغرام المالك"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-            </svg>
-          </a>
+      {/* FOOTER */}
+      <footer className="border-t border-[var(--card-border)] mt-auto relative z-10">
+        <div className="max-w-7xl mx-auto p-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs muted">
+          <span className="font-display">المساعد الامتحاني © 2026</span>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/support"
+              className="btn ghost !min-h-0 !py-1.5 !px-3 text-xs"
+            >
+              <LifeBuoy size={14} /> الدعم
+            </Link>
+            <a
+              href="https://www.instagram.com/morhafzwan"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="إنستغرام المالك"
+              className="btn ghost !min-h-0 !p-2"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+            </a>
+          </div>
         </div>
       </footer>
     </div>
