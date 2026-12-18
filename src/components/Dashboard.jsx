@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   BookOpen, Plus, Download, Upload, CalendarDays, CheckCircle2,
-  Trash2, BrainCircuit, Sparkles, ArrowRight, Inbox, Search as SearchIcon,X
+  Trash2, BrainCircuit, Sparkles, ArrowRight, Inbox, Search as SearchIcon, X
 } from 'lucide-react';
 import { Stat, Modal, ConfirmModal, Progress, Field, EmptyState } from './ui';
 import Search from './Search';
@@ -238,50 +238,50 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
           </div>
         </div>
         <form className="flex flex-col sm:flex-row gap-2" onSubmit={ask}>
-  <div className="relative flex-1">
-    <input
-      className="field w-full pl-10"
-      value={q}
-      onChange={(e) => setQ(e.target.value)}
-      placeholder="اسأل عن موضوع موجود في محاضراتك..."
-    />
-    {q && (
-      <button
-        type="button"
-        onClick={() => setQ('')}
-        className="btn ghost !p-1.5 !min-h-0 absolute left-2 top-1/2 -translate-y-1/2"
-        aria-label="مسح السؤال"
-      >
-        <X size={14} />
-      </button>
-    )}
-  </div>
-  <button disabled={busy} className="btn primary">
-    {busy ? 'جارٍ التفكير...' : (
-      <>
-        <Sparkles size={16} /> اسأل الآن
-      </>
-    )}
-  </button>
-</form>
-{answer && (
-  <motion.div
-    initial={{ opacity: 0, y: 8 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="mt-4 relative"
-  >
-    <button
-      onClick={() => setAnswer('')}
-      className="btn ghost !p-1.5 !min-h-0 absolute top-2 left-2 z-10"
-      aria-label="مسح الإجابة"
-    >
-      <X size={14} />
-    </button>
-    <p className="p-4 pt-9 rounded-xl bg-black/10 dark:bg-black/20 whitespace-pre-wrap text-sm leading-8">
-      {answer}
-    </p>
-  </motion.div>
-)}
+          <div className="relative flex-1">
+            <input
+              className="field w-full pl-10"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="اسأل عن موضوع موجود في محاضراتك..."
+            />
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQ('')}
+                className="btn ghost !p-1.5 !min-h-0 absolute left-2 top-1/2 -translate-y-1/2"
+                aria-label="مسح السؤال"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+          <button disabled={busy} className="btn primary">
+            {busy ? 'جارٍ التفكير...' : (
+              <>
+                <Sparkles size={16} /> اسأل الآن
+              </>
+            )}
+          </button>
+        </form>
+        {answer && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 relative"
+          >
+            <button
+              onClick={() => setAnswer('')}
+              className="btn ghost !p-1.5 !min-h-0 absolute top-2 left-2 z-10"
+              aria-label="مسح الإجابة"
+            >
+              <X size={14} />
+            </button>
+            <p className="p-4 pt-9 rounded-xl bg-black/10 dark:bg-black/20 whitespace-pre-wrap text-sm leading-8">
+              {answer}
+            </p>
+          </motion.div>
+        )}
       </motion.section>
 
       <Modal open={showForm} onClose={() => setShowForm(false)} title="إضافة مادة">
@@ -357,6 +357,31 @@ function MaterialFormInline({ onSave }) {
             </select>
           </label>
         )}
+
+        <label className="block text-xs muted space-y-2">
+          السنة الدراسية
+          <select
+            className="field"
+            value={v.year}
+            onChange={(e) => f('year', +e.target.value)}
+          >
+            {[1, 2, 3, 4, 5].map((y) => (
+              <option key={y} value={y}>السنة {y}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block text-xs muted space-y-2">
+          الفصل
+          <select
+            className="field"
+            value={v.semester}
+            onChange={(e) => f('semester', +e.target.value)}
+          >
+            <option value={1}>الفصل الأول</option>
+            <option value={2}>الفصل الثاني</option>
+          </select>
+        </label>
 
         <Field label="عدد المحاضرات المخطط" type="number" value={v.plannedLectures} change={(x) => f('plannedLectures', x)} />
         <Field label="عدد جلسات العملي" type="number" value={v.plannedPracticals} change={(x) => f('plannedPracticals', x)} />
