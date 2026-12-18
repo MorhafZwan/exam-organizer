@@ -241,3 +241,95 @@ export async function pdfToText(file) {
   }
   return text;
 }
+
+// ===== الأكاديمي (السنة + الفصل + المعدل + الترفع) =====
+export const YEAR_SETTINGS_KEY = 'exam-assistant-year-settings';
+
+export const readYearSettings = () => {
+  try {
+    const x = JSON.parse(localStorage.getItem(YEAR_SETTINGS_KEY) || '{}');
+    return typeof x === 'object' && x ? x : {};
+  } catch {
+    return {};
+  }
+};
+
+export const saveYearSettings = (settings) => {
+  localStorage.setItem(YEAR_SETTINGS_KEY, JSON.stringify(settings));
+};
+
+export const isFailedSubject = (m) => {
+  const g = Number(m.finalGrade);
+  return Number.isFinite(g) && g < 60;
+};
+
+export const getFailedCount = (materials) =>
+  materials.filter(isFailedSubject).length;
+
+export const calcSemesterAverage = (materials) => {
+  if (!materials.length) return null;
+  const total = materials.reduce((s, m) => {
+    const g = Number(m.finalGrade);
+    if (!Number.isFinite(g)) return s;
+    return s + (isFailedSubject(m) ? 60 : g);
+  }, 0);
+  return Math.round((total / materials.length) * 100) / 100;
+};
+
+export const calcYearAverage = (materials) => {
+  if (!materials.length) return null;
+  const total = materials.reduce((s, m) => {
+    const g = Number(m.finalGrade);
+    if (!Number.isFinite(g)) return s;
+    return s + (isFailedSubject(m) ? 60 : g);
+  }, 0);
+  return Math.round((total / materials.length) * 100) / 100;
+};
+
+export const getYearStatus = (materials, yearNumber, settings) => {
+  if (!materials.length) return { status: 'empty', failedCount: 0 };
+
+  const failedCount = getFailedCount(materials);
+  const yearSettings = settings?.[yearNumber] || {};
+  const maxFailed = yearSettings.maxFailed ?? 4;
+  const adminPromote = yearSettings.adminPromote ?? 0;
+
+  if (failedCount <= maxFailed) {
+    return {
+      status: 'passed',
+      failedCount,
+      average: calcYearAverage(materials),
+    };
+  }
+
+  if (adminPromote && failedCount <= adminPromote) {
+    return {
+      status: 'passed_admin',
+      failedCount,
+      adminPromote,
+      average: calcYearAverage(materials),
+    };
+  }
+
+  return { status: 'failed', failedCount };
+};
+
+export const groupByYear = (materials) => {
+  const map = {};
+  materials.forEach((m) => {
+    const y = m.year || 1;
+    if (!map[y]) map[y] = [];
+    map[y].push(m);
+  });
+  return map;
+};
+
+export const groupBySemester = (materials) => {
+  const map = {};
+  materials.forEach((m) => {
+    const s = m.semester || 1;
+    if (!map[s]) map[s] = [];
+    map[s].push(m);
+  });
+  return map;
+};
