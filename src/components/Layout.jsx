@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   GraduationCap, Home, Settings, Sun, Moon, ListChecks,
-  LifeBuoy, Menu, X, TrendingUp, BarChart3, Timer
+  LifeBuoy, Menu, X, TrendingUp, BarChart3, Timer, User
 } from 'lucide-react';
 import { THEME_KEY, materialProgress } from '../lib/helpers';
 
@@ -25,17 +25,17 @@ export default function Layout({ children, materials = [] }) {
     : 0;
 
   const navItems = [
-  { to: '/', icon: Home, label: 'الرئيسية' },
-  { to: '/today', icon: ListChecks, label: 'اليوم' },
-  { to: '/analytics', icon: BarChart3, label: 'الإحصائيات' },
-  { to: '/pomodoro', icon: Timer, label: 'بومودورو' },
-  { to: '/support', icon: LifeBuoy, label: 'الدعم' },
-  { to: '/settings', icon: Settings, label: 'الإعدادات' },
-];
+    { to: '/', icon: Home, label: 'الرئيسية' },
+    { to: '/today', icon: ListChecks, label: 'اليوم' },
+    { to: '/profile', icon: User, label: 'الملف الشخصي' },
+    { to: '/analytics', icon: BarChart3, label: 'الإحصائيات' },
+    { to: '/pomodoro', icon: Timer, label: 'بومودورو' },
+    { to: '/support', icon: LifeBuoy, label: 'الدعم' },
+    { to: '/settings', icon: Settings, label: 'الإعدادات' },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* HEADER */}
       <header className="sticky top-0 z-40 border-b border-[var(--card-border)] bg-[var(--bg-2)]/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto p-3 flex justify-between items-center gap-3">
           <Link to="/" className="flex gap-3 items-center min-w-0">
@@ -124,12 +124,10 @@ export default function Layout({ children, materials = [] }) {
         )}
       </header>
 
-      {/* MAIN */}
       <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 relative z-10">
         {children}
       </main>
 
-      {/* FOOTER — z-index منخفض ليغطيه الـ modal */}
       <footer className="border-t border-[var(--card-border)] mt-auto relative z-0">
         <div className="max-w-7xl mx-auto p-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs muted">
           <span className="font-display">المساعد الامتحاني © 2026</span>
