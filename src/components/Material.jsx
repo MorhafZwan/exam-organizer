@@ -47,24 +47,24 @@ export default function Material({ materials, update, ai, toast }) {
     setConfirmDelete(null);
   };
 
-  const runAI = async (action, l) => {
-    setBusy(true);
-    try {
-      const text = await ai(action, l.content);
-      if (action === 'quiz') {
-        const clean = text.replace(/^```json/i, '').replace(/```$/i, '').trim();
-        const j = JSON.parse(clean);
-        nav('/quiz', { state: { questions: j.questions || [] } });
-      } else {
-        setExplain({ title: l.title, text });
-      }
-    } catch (err) {
-      toast({ message: err.message || 'تعذر قراءة الاختبار.', type: 'error' });
-    } finally {
-      setBusy(false);
+  
+const runAI = async (action, l) => {
+  setBusy(true);
+  try {
+    const text = await ai(action, l.content);
+    if (action === 'quiz') {
+      const clean = text.replace(/^```json/i, '').replace(/```$/i, '').trim();
+      const j = JSON.parse(clean);
+      nav('/quiz', { state: { questions: j.questions || [], lessonId: l.id } });
+    } else {
+      setExplain({ title: l.title, text });
     }
-  };
-
+  } catch (err) {
+    toast({ message: err.message || 'تعذر قراءة الاختبار.', type: 'error' });
+  } finally {
+    setBusy(false);
+  }
+};
   return (
     <div className="space-y-5">
       <button className="btn ghost" onClick={() => nav('/')}>
