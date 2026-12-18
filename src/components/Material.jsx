@@ -3,13 +3,14 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   BookOpen, FlaskConical, Plus, Pencil, Trash2, Sparkles,
-  BrainCircuit, ArrowRight, FileText, X, Trophy, AlertTriangle
+  BrainCircuit, ArrowRight, FileText, X, Trophy, AlertTriangle,
+  CheckCircle2, Lock, ClipboardCheck
 } from 'lucide-react';
 import { Modal, ConfirmModal, Progress, Field } from './ui';
 import {
   countdownLabel, materialStats, tipForProgress, uid, pdfToText,
   getTheoryDate, getPracticalDate, getPracticalStatus, calcFinalStatus,
-  calcLetterGrade, theoryProgress, practicalProgress
+  theoryProgress, practicalProgress
 } from '../lib/helpers';
 
 export default function Material({ materials, update, ai, toast }) {
@@ -40,6 +41,7 @@ export default function Material({ materials, update, ai, toast }) {
   const finalStatus = calcFinalStatus(m);
   const tProg = theoryProgress(m);
   const pProg = practicalProgress(m);
+  const practicalType = m.practicalType || 'lectures';
 
   const saveLesson = (l) => {
     update(id, (x) => ({
@@ -93,14 +95,13 @@ export default function Material({ materials, update, ai, toast }) {
             <p className="muted text-xs mt-2 font-mono">{m.code}</p>
           </div>
           <button
-            className="btn ghost text-xs"
+            className={`btn text-xs ${finalStatus.status === 'passed' ? 'primary' : 'ghost'}`}
             onClick={() => setShowResults(true)}
           >
             <Trophy size={15} /> النتائج
           </button>
         </div>
 
-        {/* الامتحانات */}
         <div className="grid grid-cols-2 gap-2 mt-4 text-xs">
           <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
             <span className="muted">النظري</span>
@@ -114,11 +115,29 @@ export default function Material({ materials, update, ai, toast }) {
           </div>
         </div>
 
-        {/* شريطا التقدم */}
+        {practicalStatus.status === 'blocked' && (
+          <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs flex items-start gap-2">
+            <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+            <div>
+              <b>أنت محروم من الامتحان النظري</b>
+              <p className="mt-1 text-[11px]">
+                علامة العملي: {practicalStatus.grade}/{practicalStatus.max} ({practicalStatus.percent}%)
+                — الحد الأدنى {practicalStatus.min}/{practicalStatus.max} (30%).
+              </p>
+            </div>
+          </div>
+        )}
+        {practicalStatus.status === 'allowed' && (
+          <div className="mt-4 p-3 rounded-xl bg-green-500/10 border border-green-500/30 text-green-500 text-xs flex items-center gap-2">
+            <CheckCircle2 size={16} />
+            <b>مسموح بالتقدم للامتحان النظري ({practicalStatus.grade}/{practicalStatus.max})</b>
+          </div>
+        )}
+
         <div className="mt-6 space-y-3">
           <div>
             <div className="flex justify-between text-xs mb-1">
-              <span className="muted">تقدم النظري</span>
+              <span className="muted">تقدم النظري (المحاضرات + الجلسات)</span>
               <b className="gold">{tProg}%</b>
             </div>
             <Progress value={tProg} />
@@ -126,7 +145,7 @@ export default function Material({ materials, update, ai, toast }) {
           {m.practicals.length > 0 && (
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="muted">تقدم العملي</span>
+                <span className="muted">تقدم العملي (الجلسات)</span>
                 <b className="gold">{pProg}%</b>
               </div>
               <Progress value={pProg} />
@@ -149,16 +168,20 @@ export default function Material({ materials, update, ai, toast }) {
         >
           <BookOpen size={17} /> المحاضرات
         </button>
-        <button
-          className={`btn ${tab === 'practicals' ? 'primary' : 'ghost'}`}
-          onClick={() => setTab('practicals')}
-        >
-          <FlaskConical size={17} /> جلسات العملي
-        </button>
+        {practicalType === 'lectures' && (
+          <button
+            className={`btn ${tab === 'practicals' ? 'primary' : 'ghost'}`}
+            onClick={() => setTab('practicals')}
+          >
+            <FlaskConical size={17} /> جلسات العملي
+          </button>
+        )}
       </div>
 
       <div className="flex justify-between items-center">
-        <h2 className="font-bold font-display">{tab === 'lectures' ? 'قائمة المحاضرات' : 'جلسات العملي'}</h2>
+        <h2 className="font-bold font-display">
+          {tab === 'lectures' ? 'قائمة المحاضرات' : 'جلسات العملي'}
+        </h2>
         <button
           className="btn primary"
           onClick={() => setEditing({
@@ -241,7 +264,7 @@ export default function Material({ materials, update, ai, toast }) {
         </div>
       )}
 
-      {/* Modal: النتائج */}
+      {/* نافذة النتائج */}
       <Modal open={showResults} onClose={() => setShowResults(false)} title={`نتائج ${m.name}`} maxWidth="32rem">
         <div className="space-y-4">
           {practicalStatus.status === 'blocked' ? (
@@ -252,10 +275,23 @@ export default function Material({ materials, update, ai, toast }) {
                 علامة العملي: {practicalStatus.grade}/{practicalStatus.max}
                 {' '}({practicalStatus.percent}%) — الحد الأدنى {practicalStatus.min}/{practicalStatus.max} (30%).
               </p>
+              <p className="mt-2 text-xs">لا يمكنك إدخال علامة النهائي. أعِد المادة في السنة التالية.</p>
+            </div>
+          ) : practicalStatus.status === 'pending' && practicalType !== 'none' ? (
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 text-sm">
+              <b>أدخل علامة العملي أولًا</b>
+              <p className="mt-1 text-xs">سيتم تحديد ما إذا كنت مسموحًا بالتقدم للنظري.</p>
+              <input
+                type="number"
+                className="field mt-3"
+                value={m.practicalGrade ?? ''}
+                onChange={(e) => updateField('practicalGrade', e.target.value)}
+                placeholder={`من ${m.practicalMax || 20}`}
+              />
             </div>
           ) : (
             <>
-              {m.practicalType !== 'none' && (
+              {practicalType !== 'none' && (
                 <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5">
                   <h4 className="text-sm font-bold mb-2">علامة العملي</h4>
                   <input
@@ -263,11 +299,11 @@ export default function Material({ materials, update, ai, toast }) {
                     className="field"
                     value={m.practicalGrade ?? ''}
                     onChange={(e) => updateField('practicalGrade', e.target.value)}
-                    placeholder={`من ${m.practicalMax || 30}`}
+                    placeholder={`من ${m.practicalMax || 20}`}
                   />
                   {practicalStatus.status === 'allowed' && (
-                    <p className="text-xs text-green-500 mt-2">
-                      ✓ مسموح بالتقدم للنظري
+                    <p className="text-xs text-green-500 mt-2 flex items-center gap-1">
+                      <CheckCircle2 size={14} /> مسموح بالتقدم للنظري
                     </p>
                   )}
                 </div>
@@ -285,10 +321,12 @@ export default function Material({ materials, update, ai, toast }) {
                   max="100"
                 />
                 {m.finalGrade !== '' && m.finalGrade !== undefined && (
-                  <p className={`text-xs mt-2 ${finalStatus.status === 'passed' ? 'text-green-500' : 'text-red-500'}`}>
-                    {finalStatus.status === 'passed'
-                      ? `ناجح — ${finalStatus.letter}`
-                      : 'راسب'}
+                  <p className={`text-xs mt-2 flex items-center gap-1 ${finalStatus.status === 'passed' ? 'text-green-500' : 'text-red-500'}`}>
+                    {finalStatus.status === 'passed' ? (
+                      <><CheckCircle2 size={14} /> ناجح — {finalStatus.letter}</>
+                    ) : (
+                      <><AlertTriangle size={14} /> راسب</>
+                    )}
                   </p>
                 )}
               </div>
