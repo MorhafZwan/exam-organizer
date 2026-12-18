@@ -9,11 +9,17 @@ export const uid = () =>
 export const emptyMaterial = {
   name: '',
   code: '',
-  examDate: '',
+  theoryExamDate: '',
+  practicalExamDate: '',
   plannedLectures: 0,
   plannedPracticals: 0,
   color: colors[0],
   notes: '',
+  practicalMax: 30,
+  finalGrade: '',
+  practicalType: 'lectures',
+  year: 1,
+  semester: 1,
 };
 
 export const readMaterials = () => {
@@ -49,6 +55,24 @@ export const materialProgress = (m) => {
   return Math.round((all.filter((x) => x.status === 'منتهية').length / all.length) * 100);
 };
 
+export const theoryProgress = (m) => {
+  const lectures = m.lectures || [];
+  const practicals = m.practicals || [];
+  const total = lectures.length + practicals.length;
+  if (!total) return 0;
+  const done = lectures.filter((x) => x.status === 'منتهية').length +
+    practicals.filter((x) => x.status === 'منتهية').length;
+  return Math.round((done / total) * 100);
+};
+
+export const practicalProgress = (m) => {
+  const practicals = m.practicals || [];
+  if (!practicals.length) return 0;
+  return Math.round(
+    (practicals.filter((x) => x.status === 'منتهية').length / practicals.length) * 100
+  );
+};
+
 export const materialStats = (m) => {
   const all = [...(m.lectures || []), ...(m.practicals || [])];
   const done = all.filter((x) => x.status === 'منتهية').length;
@@ -71,6 +95,67 @@ export const tipForProgress = (p) => {
   return 'ابدأ بإضافة أول محاضرة وسجّل تقدمك بعد كل جلسة.';
 };
 
+// ===== الامتحانات =====
+export const getTheoryDate = (m) => m.theoryExamDate || m.examDate || '';
+export const getPracticalDate = (m) => m.practicalExamDate || '';
+
+export const getNextExam = (m) => {
+  const t = getTheoryDate(m);
+  const p = getPracticalDate(m);
+  const candidates = [];
+  if (t) candidates.push({ type: 'theory', date: t, days: daysDiff(t) });
+  if (p) candidates.push({ type: 'practical', date: p, days: daysDiff(p) });
+  candidates.sort((a, b) => a.days - b.days);
+  return candidates[0] || null;
+};
+
+// ===== شرط 30% =====
+export const PRACTICAL_THRESHOLD = 0.3;
+
+export const getPracticalStatus = (m) => {
+  if (m.practicalType === 'none') return { status: 'no-practical', allowed: true };
+  if (!m.practicalGrade && m.practicalGrade !== 0) {
+    return { status: 'pending', allowed: false };
+  }
+  const max = m.practicalMax || 30;
+  const min = Math.ceil(max * PRACTICAL_THRESHOLD);
+  const grade = Number(m.practicalGrade);
+  const allowed = grade >= min;
+  return {
+    status: allowed ? 'allowed' : 'blocked',
+    allowed,
+    min,
+    max,
+    grade,
+    percent: Math.round((grade / max) * 100),
+  };
+};
+
+// ===== التقديرات =====
+export const LETTER_GRADES = [
+  { min: 90, label: 'ممتاز' },
+  { min: 80, label: 'جيد جدًا' },
+  { min: 70, label: 'جيد' },
+  { min: 60, label: 'مقبول' },
+  { min: 0, label: 'راسب' },
+];
+
+export const calcLetterGrade = (grade) => {
+  const g = Number(grade);
+  if (!Number.isFinite(g)) return null;
+  return LETTER_GRADES.find((x) => g >= x.min)?.label || 'راسب';
+};
+
+export const calcFinalStatus = (m) => {
+  const ps = getPracticalStatus(m);
+  if (ps.status === 'blocked') return { status: 'failed', label: 'راسب' };
+  const g = Number(m.finalGrade);
+  if (!Number.isFinite(g)) return { status: 'pending', label: 'قيد الانتظار' };
+  if (g >= 60) return { status: 'passed', label: 'ناجح', letter: calcLetterGrade(g) };
+  return { status: 'failed', label: 'راسب' };
+};
+
+// ===== سجل الاختبارات =====
 export const QUIZ_LOG_KEY = 'exam-assistant-quiz-log';
 
 export const readQuizLog = () => {
@@ -98,6 +183,7 @@ export const saveQuizAttempt = (log, lessonId, score, total) => {
 
 export const getLessonLog = (log, lessonId) => log[lessonId] || null;
 
+// ===== PDF =====
 export async function pdfToText(file) {
   const pdfjs = await import('pdfjs-dist');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
