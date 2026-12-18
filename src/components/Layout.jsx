@@ -6,10 +6,14 @@ import {
 } from 'lucide-react';
 import { THEME_KEY, materialProgress } from '../lib/helpers';
 
+const ADMIN_KEY = import.meta.env.VITE_ADMIN_KEY || 'admin';
+const AUTH_KEY = 'exam-assistant-admin-auth';
+
 export default function Layout({ children, materials = [] }) {
   const location = useLocation();
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || 'dark');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -18,6 +22,12 @@ export default function Layout({ children, materials = [] }) {
 
   useEffect(() => {
     setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    // إظهار زر لوحة التحكم فقط إذا كان المستخدم مطورًا (المفتاح محفوظ)
+    const authed = localStorage.getItem(AUTH_KEY) === ADMIN_KEY;
+    setIsAdmin(authed);
   }, [location.pathname]);
 
   const avg = materials.length
@@ -33,8 +43,9 @@ export default function Layout({ children, materials = [] }) {
     { to: '/pomodoro', icon: Timer, label: 'بومودورو' },
     { to: '/support', icon: LifeBuoy, label: 'الدعم' },
     { to: '/settings', icon: Settings, label: 'الإعدادات' },
-    { to: '/admin', icon: Shield, label: 'لوحة التحكم' },
   ];
+
+  const adminItem = { to: '/admin', icon: Shield, label: 'لوحة التحكم' };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -67,6 +78,16 @@ export default function Layout({ children, materials = [] }) {
                 </Link>
               );
             })}
+            {isAdmin && (
+              <Link
+                to="/admin"
+                aria-label="لوحة التحكم"
+                title="لوحة التحكم"
+                className={`btn !p-2 !min-h-0 ${location.pathname.startsWith('/admin') ? 'primary' : 'ghost'}`}
+              >
+                <Shield size={18} />
+              </Link>
+            )}
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="btn ghost !p-2 !min-h-0"
@@ -109,7 +130,7 @@ export default function Layout({ children, materials = [] }) {
         {menuOpen && (
           <div className="sm:hidden border-t border-[var(--card-border)] bg-[var(--bg-2)]/95 backdrop-blur-xl">
             <div className="p-3 grid grid-cols-2 gap-2">
-              {navItems.map(({ to, icon: Icon, label }) => {
+              {[...navItems, ...(isAdmin ? [adminItem] : [])].map(({ to, icon: Icon, label }) => {
                 const active = location.pathname === to;
                 return (
                   <Link
