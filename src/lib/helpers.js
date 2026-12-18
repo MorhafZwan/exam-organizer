@@ -15,9 +15,9 @@ export const emptyMaterial = {
   plannedPracticals: 0,
   color: colors[0],
   notes: '',
-  practicalMax: 30,
-  finalGrade: '',
+  practicalMax: 20,
   practicalType: 'lectures',
+  finalGrade: '',
   year: 1,
   semester: 1,
 };
@@ -60,7 +60,8 @@ export const theoryProgress = (m) => {
   const practicals = m.practicals || [];
   const total = lectures.length + practicals.length;
   if (!total) return 0;
-  const done = lectures.filter((x) => x.status === 'منتهية').length +
+  const done =
+    lectures.filter((x) => x.status === 'منتهية').length +
     practicals.filter((x) => x.status === 'منتهية').length;
   return Math.round((done / total) * 100);
 };
@@ -113,14 +114,21 @@ export const getNextExam = (m) => {
 export const PRACTICAL_THRESHOLD = 0.3;
 
 export const getPracticalStatus = (m) => {
-  if (m.practicalType === 'none') return { status: 'no-practical', allowed: true };
-  if (!m.practicalGrade && m.practicalGrade !== 0) {
-    return { status: 'pending', allowed: false };
+  const type = m.practicalType || 'lectures';
+
+  if (type === 'none') {
+    return { status: 'no-practical', allowed: true, type };
   }
-  const max = m.practicalMax || 30;
+
+  if (m.practicalGrade === '' || m.practicalGrade === undefined || m.practicalGrade === null) {
+    return { status: 'pending', allowed: false, type };
+  }
+
+  const max = m.practicalMax || 20;
   const min = Math.ceil(max * PRACTICAL_THRESHOLD);
   const grade = Number(m.practicalGrade);
   const allowed = grade >= min;
+
   return {
     status: allowed ? 'allowed' : 'blocked',
     allowed,
@@ -128,6 +136,7 @@ export const getPracticalStatus = (m) => {
     max,
     grade,
     percent: Math.round((grade / max) * 100),
+    type,
   };
 };
 
@@ -148,10 +157,19 @@ export const calcLetterGrade = (grade) => {
 
 export const calcFinalStatus = (m) => {
   const ps = getPracticalStatus(m);
-  if (ps.status === 'blocked') return { status: 'failed', label: 'راسب' };
+
+  if (ps.status === 'blocked') {
+    return { status: 'failed', label: 'راسب', blocked: true };
+  }
+
   const g = Number(m.finalGrade);
-  if (!Number.isFinite(g)) return { status: 'pending', label: 'قيد الانتظار' };
-  if (g >= 60) return { status: 'passed', label: 'ناجح', letter: calcLetterGrade(g) };
+  if (!Number.isFinite(g) || m.finalGrade === '' || m.finalGrade === undefined) {
+    return { status: 'pending', label: 'قيد الانتظار' };
+  }
+
+  if (g >= 60) {
+    return { status: 'passed', label: 'ناجح', letter: calcLetterGrade(g) };
+  }
   return { status: 'failed', label: 'راسب' };
 };
 
