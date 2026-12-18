@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import {
   BookOpen, FlaskConical, Plus, Pencil, Trash2, Sparkles,
   BrainCircuit, ArrowRight, FileText, X, Trophy, AlertTriangle,
-  CheckCircle2, Lock, ClipboardCheck
+  CheckCircle2
 } from 'lucide-react';
 import { Modal, ConfirmModal, Progress, Field } from './ui';
 import {
@@ -264,7 +264,6 @@ export default function Material({ materials, update, ai, toast }) {
         </div>
       )}
 
-      {/* نافذة النتائج */}
       <Modal open={showResults} onClose={() => setShowResults(false)} title={`نتائج ${m.name}`} maxWidth="32rem">
         <div className="space-y-4">
           {practicalStatus.status === 'blocked' ? (
@@ -341,6 +340,7 @@ export default function Material({ materials, update, ai, toast }) {
           practical={tab === 'practicals'}
           onClose={() => setEditing(null)}
           onSave={saveLesson}
+          ai={ai}
         />
       )}
 
@@ -359,7 +359,7 @@ export default function Material({ materials, update, ai, toast }) {
   );
 }
 
-function LessonForm({ item, practical, onClose, onSave }) {
+function LessonForm({ item, practical, onClose, onSave, ai }) {
   const [v, setV] = useState(item);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -368,13 +368,23 @@ function LessonForm({ item, practical, onClose, onSave }) {
   async function onPdf(e) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+      setMsg('حجم الملف كبير جدًا. الحد الأقصى: 20 ميجابايت.');
+      e.target.value = '';
+      return;
+    }
     setBusy(true);
-    setMsg('جارٍ استخراج النص من PDF...');
+    setMsg('جارٍ تحليل ملف PDF...');
     try {
-      const text = await pdfToText(file);
-      if (!text) throw new Error('لم يتم العثور على نص قابل للاستخراج.');
-      f('content', (v.content ? v.content + '\n\n' : '') + text);
-      setMsg('تم استخراج النص بنجاح ✅');
+      const { extractPdfContent } = await import('../lib/pdf');
+      const result = await extractPdfContent(file, ai);
+      if (!result.text) throw new Error('لم يتم استخراج نص.');
+      f('content', (v.content ? v.content + '\n\n' : '') + result.text);
+      setMsg(
+        result.source === 'gemini'
+          ? 'تم استخراج النص عبر الذكاء الاصطناعي ✅'
+          : 'تم استخراج النص بنجاح ✅'
+      );
     } catch (err) {
       setMsg('تعذر قراءة الملف: ' + err.message);
     } finally {
@@ -420,18 +430,21 @@ function LessonForm({ item, practical, onClose, onSave }) {
           />
         </label>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <label className="btn ghost text-xs cursor-pointer">
-            <FileText size={15} /> رفع ملف PDF
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
-              hidden
-              onChange={onPdf}
-              disabled={busy}
-            />
-          </label>
-          {msg && <span className="text-xs muted">{msg}</span>}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <label className="btn ghost text-xs cursor-pointer">
+              <FileText size={15} /> رفع ملف PDF
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                hidden
+                onChange={onPdf}
+                disabled={busy}
+              />
+            </label>
+            {msg && <span className="text-xs muted">{msg}</span>}
+          </div>
+          <p className="text-[10px] muted">الحد الأقصى: 20 ميجابايت</p>
         </div>
 
         <button className="btn primary w-full" disabled={busy}>حفظ</button>
