@@ -245,15 +245,16 @@ h1, h2, h3, .font-display {
   backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
-  z-index: 100;
+  z-index: 9999;
   padding: 1rem;
+  padding-top: 5rem;
   padding-bottom: 2rem;
   animation: fade-in 0.25s ease-out;
 }
 .modal {
   width: 100%;
   max-width: 42rem;
-  max-height: 88vh;
+  max-height: calc(100vh - 7rem);
   overflow-y: auto;
   animation: fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   margin-bottom: 1rem;
