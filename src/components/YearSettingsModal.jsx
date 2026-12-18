@@ -21,7 +21,7 @@ export default function YearSettingsModal({ year, settings, onClose, onSave }) {
 
   return (
     <Modal open={true} onClose={onClose} title={`إعدادات السنة ${year}`} maxWidth="28rem">
-      <div className="space-y-4">
+      <div className="space-y-4 mt-6">
         <Field
           label="الحد الأقصى للمواد المحمّلة (افتراضي 4)"
           type="number"
@@ -37,7 +37,7 @@ export default function YearSettingsModal({ year, settings, onClose, onSave }) {
         <p className="muted text-xs">
           الترفع الإداري يسمح بالانتقال للسنة التالية رغم رسوب أكثر من 4 مواد (مثل: 6 أو 8).
         </p>
-        <div className="flex gap-2 justify-end">
+        <div className="flex gap-2 justify-end pt-2">
           <button className="btn ghost" onClick={onClose}>إلغاء</button>
           <button className="btn primary" onClick={handleSave}>حفظ</button>
         </div>
