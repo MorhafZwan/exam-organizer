@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  GraduationCap, BookOpen, ChevronLeft, Library as LibraryIcon, AlertCircle
+  GraduationCap, BookOpen, ChevronLeft, Library as LibraryIcon, AlertCircle, Layers
 } from 'lucide-react';
 import {
-  getColleges, getYears, getSemesters, getSubjects
+  getColleges, getYears, getSemesters, getSubjects,
+  getTracks, getSemestersByTrack
 } from '../lib/library';
 
 export default function Library() {
-  const nav = useNavigate();
   const [colleges, setColleges] = useState([]);
   const [selectedCollege, setSelectedCollege] = useState(null);
   const [years, setYears] = useState([]);
   const [selectedYear, setSelectedYear] = useState(null);
+  const [tracks, setTracks] = useState([]);
+  const [selectedTrack, setSelectedTrack] = useState(null);
   const [semesters, setSemesters] = useState([]);
   const [selectedSemester, setSelectedSemester] = useState(null);
   const [subjects, setSubjects] = useState([]);
@@ -31,12 +33,12 @@ export default function Library() {
   const selectCollege = async (college) => {
     setSelectedCollege(college);
     setSelectedYear(null);
+    setSelectedTrack(null);
     setSelectedSemester(null);
     setSubjects([]);
     setLoading(true);
     try {
-      const data = await getYears(college.id);
-      setYears(data);
+      setYears(await getYears(college.id));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -46,12 +48,34 @@ export default function Library() {
 
   const selectYear = async (year) => {
     setSelectedYear(year);
+    setSelectedTrack(null);
     setSelectedSemester(null);
     setSubjects([]);
     setLoading(true);
     try {
-      const data = await getSemesters(year.id);
-      setSemesters(data);
+      const t = await getTracks(year.id);
+      setTracks(t);
+      if (!t.length) {
+        // لا توجد تخصصات → الفصول مباشرة
+        const s = await getSemesters(year.id);
+        setSemesters(s.filter((x) => !x.track_id));
+      } else {
+        setSemesters([]);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selectTrack = async (track) => {
+    setSelectedTrack(track);
+    setSelectedSemester(null);
+    setSubjects([]);
+    setLoading(true);
+    try {
+      setSemesters(await getSemestersByTrack(track.id));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -63,8 +87,7 @@ export default function Library() {
     setSelectedSemester(semester);
     setLoading(true);
     try {
-      const data = await getSubjects(semester.id);
-      setSubjects(data);
+      setSubjects(await getSubjects(semester.id));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -72,13 +95,59 @@ export default function Library() {
     }
   };
 
-  const reset = () => {
+  const goToRoot = () => {
     setSelectedCollege(null);
     setSelectedYear(null);
+    setSelectedTrack(null);
     setSelectedSemester(null);
     setYears([]);
+    setTracks([]);
     setSemesters([]);
     setSubjects([]);
+  };
+
+  const goToCollege = async () => {
+    if (!selectedCollege) return;
+    setSelectedYear(null);
+    setSelectedTrack(null);
+    setSelectedSemester(null);
+    setTracks([]);
+    setSemesters([]);
+    setSubjects([]);
+    try {
+      setYears(await getYears(selectedCollege.id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const goToYear = async () => {
+    if (!selectedYear) return;
+    setSelectedTrack(null);
+    setSelectedSemester(null);
+    setSemesters([]);
+    setSubjects([]);
+    try {
+      const t = await getTracks(selectedYear.id);
+      setTracks(t);
+      if (!t.length) {
+        const s = await getSemesters(selectedYear.id);
+        setSemesters(s.filter((x) => !x.track_id));
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const goToTrack = async () => {
+    if (!selectedTrack) return;
+    setSelectedSemester(null);
+    setSubjects([]);
+    try {
+      setSemesters(await getSemestersByTrack(selectedTrack.id));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -91,10 +160,10 @@ export default function Library() {
         </div>
       </div>
 
-      {/* مسار التنقل */}
+      {/* Breadcrumb */}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <button
-          onClick={reset}
+          onClick={goToRoot}
           className={`btn ghost text-xs ${!selectedCollege ? 'primary' : ''}`}
         >
           الكليات
@@ -102,13 +171,34 @@ export default function Library() {
         {selectedCollege && (
           <>
             <ChevronLeft size={14} className="muted" />
-            <span className="text-xs gold font-bold">{selectedCollege.name}</span>
+            <button
+              onClick={goToCollege}
+              className="text-xs gold font-bold hover:underline"
+            >
+              {selectedCollege.name}
+            </button>
           </>
         )}
         {selectedYear && (
           <>
             <ChevronLeft size={14} className="muted" />
-            <span className="text-xs gold font-bold">السنة {selectedYear.number}</span>
+            <button
+              onClick={goToYear}
+              className="text-xs gold font-bold hover:underline"
+            >
+              السنة {selectedYear.number}
+            </button>
+          </>
+        )}
+        {selectedTrack && (
+          <>
+            <ChevronLeft size={14} className="muted" />
+            <button
+              onClick={goToTrack}
+              className="text-xs gold font-bold hover:underline"
+            >
+              {selectedTrack.name}
+            </button>
           </>
         )}
         {selectedSemester && (
@@ -128,9 +218,7 @@ export default function Library() {
       )}
 
       {loading && (
-        <div className="card rounded-2xl p-8 text-center muted text-sm">
-          جارٍ التحميل...
-        </div>
+        <div className="card rounded-2xl p-8 text-center muted text-sm">جارٍ التحميل...</div>
       )}
 
       {!loading && !error && (
@@ -187,8 +275,54 @@ export default function Library() {
             </>
           )}
 
-          {/* الفصول */}
-          {selectedYear && !selectedSemester && (
+          {/* التخصصات (إذا وُجدت) */}
+          {selectedYear && !selectedTrack && tracks.length > 0 && !selectedSemester && (
+            <>
+              <div className="flex items-center gap-2 text-sm">
+                <Layers className="gold" size={18} />
+                <span className="font-display font-bold">التخصصات</span>
+              </div>
+              <div className="grid sm:grid-cols-3 gap-3">
+                {tracks.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => selectTrack(t)}
+                    className="card rounded-2xl p-5 hover:shadow-glow transition-all"
+                  >
+                    <b className="font-display block text-lg">{t.name}</b>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* الفصول (إذا لا توجد تخصصات) */}
+          {selectedYear && !selectedTrack && tracks.length === 0 && !selectedSemester && (
+            <>
+              {!semesters.length ? (
+                <div className="card rounded-2xl p-8 text-center muted text-sm">
+                  لا توجد فصول بعد.
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {semesters.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => selectSemester(s)}
+                      className="card rounded-2xl p-5 hover:shadow-glow transition-all"
+                    >
+                      <b className="font-display block text-lg">
+                        الفصل {s.number === 1 ? 'الأول' : 'الثاني'}
+                      </b>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* الفصول (بعد اختيار تخصص) */}
+          {selectedTrack && !selectedSemester && (
             <>
               {!semesters.length ? (
                 <div className="card rounded-2xl p-8 text-center muted text-sm">
