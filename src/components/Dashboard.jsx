@@ -8,7 +8,9 @@ import {
 import { Stat, Modal, ConfirmModal, Progress, Field, EmptyState } from './ui';
 import Search from './Search';
 import {
-  countdownLabel, daysDiff, materialProgress, materialStats, emptyMaterial, uid
+  countdownLabel, daysDiff, materialProgress, materialStats, emptyMaterial, uid,
+  getTheoryDate, getPracticalDate, getPracticalStatus, calcFinalStatus,
+  calcLetterGrade, getNextExam
 } from '../lib/helpers';
 
 export default function Dashboard({ materials, add, remove, exportData, importData, ai, toast }) {
@@ -25,8 +27,12 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
     : 0;
 
   const nextExam = materials
-    .filter((m) => m.examDate && daysDiff(m.examDate) >= 0)
-    .sort((a, b) => a.examDate.localeCompare(b.examDate))[0];
+    .map((m) => {
+      const ne = getNextExam(m);
+      return ne ? { ...ne, material: m } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.days - b.days)[0];
 
   const allContent = materials
     .flatMap((m) => [...m.lectures, ...m.practicals].map((l) => `المادة: ${m.name}\n${l.title}\n${l.content || ''}`))
@@ -76,8 +82,8 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         <Stat
           icon={<CalendarDays size={20} />}
           label="أقرب امتحان"
-          value={nextExam ? countdownLabel(nextExam.examDate) : 'لا يوجد'}
-          sub={nextExam?.name}
+          value={nextExam ? countdownLabel(nextExam.date) : 'لا يوجد'}
+          sub={nextExam ? `${nextExam.material.name} — ${nextExam.type === 'theory' ? 'نظري' : 'عملي'}` : ''}
         />
       </div>
 
@@ -124,8 +130,11 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {materials.map((m, idx) => {
             const stats = materialStats(m);
-            const dd = daysDiff(m.examDate);
-            const soon = dd !== null && dd >= 0 && dd <= 7;
+            const theory = getTheoryDate(m);
+            const practical = getPracticalDate(m);
+            const finalStatus = calcFinalStatus(m);
+            const practicalStatus = getPracticalStatus(m);
+
             return (
               <motion.article
                 key={m.id}
@@ -154,18 +163,38 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 my-5 text-xs">
+                  {/* الامتحانات */}
+                  <div className="grid grid-cols-2 gap-2 my-4 text-xs">
                     <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
-                      <span className="muted">موعد الامتحان</span>
-                      <b className="block mt-1 font-mono text-[11px]">{m.examDate || 'غير محدد'}</b>
+                      <span className="muted">نظري</span>
+                      <b className="block mt-1 font-mono text-[11px]">{theory || 'غير محدد'}</b>
+                      {theory && (
+                        <small className="block muted text-[10px] mt-1">{countdownLabel(theory)}</small>
+                      )}
                     </div>
                     <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3">
-                      <span className="muted">العد التنازلي</span>
-                      <b className={`block mt-1 ${soon ? 'text-amber-500' : 'gold'}`}>
-                        {countdownLabel(m.examDate)}
-                      </b>
+                      <span className="muted">عملي</span>
+                      <b className="block mt-1 font-mono text-[11px]">{practical || 'غير محدد'}</b>
+                      {practical && (
+                        <small className="block muted text-[10px] mt-1">{countdownLabel(practical)}</small>
+                      )}
                     </div>
                   </div>
+
+                  {/* النتيجة */}
+                  {finalStatus.status !== 'pending' && (
+                    <div className={`mb-3 p-2 rounded-xl text-xs text-center ${
+                      finalStatus.status === 'passed'
+                        ? 'bg-green-500/10 text-green-500'
+                        : 'bg-red-500/10 text-red-500'
+                    }`}>
+                      <b>{finalStatus.label}</b>
+                      {finalStatus.letter && ` — ${finalStatus.letter}`}
+                      {practicalStatus.status === 'blocked' && (
+                        <span className="block text-[10px] mt-1">محروم من النظري</span>
+                      )}
+                    </div>
+                  )}
 
                   <div className="flex justify-between text-xs mb-2">
                     <span className="muted">الإنجاز</span>
@@ -271,7 +300,9 @@ function MaterialFormInline({ onSave }) {
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="اسم المادة *" value={v.name} change={(x) => f('name', x)} required />
         <Field label="رمز المادة" value={v.code} change={(x) => f('code', x)} />
-        <Field label="تاريخ الامتحان" type="date" value={v.examDate} change={(x) => f('examDate', x)} />
+        <Field label="تاريخ الامتحان النظري" type="date" value={v.theoryExamDate} change={(x) => f('theoryExamDate', x)} />
+        <Field label="تاريخ الامتحان العملي" type="date" value={v.practicalExamDate} change={(x) => f('practicalExamDate', x)} />
+        <Field label="العلامة القصوى للعملي" type="number" value={v.practicalMax} change={(x) => f('practicalMax', x)} />
         <Field label="عدد المحاضرات المخطط" type="number" value={v.plannedLectures} change={(x) => f('plannedLectures', x)} />
         <Field label="عدد جلسات العملي" type="number" value={v.plannedPracticals} change={(x) => f('plannedPracticals', x)} />
         <label className="text-xs muted">
