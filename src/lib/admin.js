@@ -24,9 +24,12 @@ export async function deleteYear(id) {
 }
 
 // ===== Semesters =====
-export async function addSemester(yearId, number) {
+export async function addSemester(yearId, number, trackId = null) {
   const { data, error } = await supabase
-    .from('semesters').insert({ year_id: yearId, number }).select().single();
+    .from('semesters')
+    .insert({ year_id: yearId, number, track_id: trackId })
+    .select()
+    .single();
   if (error) throw error;
   return data;
 }
