@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CalendarCheck, BookOpen, Clock, ArrowRight } from 'lucide-react';
+import { CalendarCheck, BookOpen, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
 import { countdownLabel, daysDiff, materialStats } from '../lib/helpers';
 
 export default function Today({ materials }) {
@@ -21,6 +21,8 @@ export default function Today({ materials }) {
     .filter((m) => m.examDate && daysDiff(m.examDate) >= 0)
     .sort((a, b) => a.examDate.localeCompare(b.examDate));
 
+  const urgent = upcoming.filter((m) => daysDiff(m.examDate) <= 7);
+
   return (
     <div className="space-y-6">
       <div>
@@ -28,6 +30,24 @@ export default function Today({ materials }) {
         <p className="muted text-sm">العناصر قيد الدراسة والامتحانات القريبة</p>
       </div>
 
+      {/* تحذير الامتحانات القريبة */}
+      {urgent.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="card rounded-2xl p-4 border-r-4 border-amber-500 flex items-center gap-3"
+        >
+          <AlertTriangle className="text-amber-500 shrink-0" size={22} />
+          <div className="text-sm">
+            <b className="font-display">امتحانات قريبة!</b>
+            <p className="muted text-xs mt-1">
+              {urgent.map((m) => `${m.name} (${countdownLabel(m.examDate)})`).join(' · ')}
+            </p>
+          </div>
+        </motion.div>
+      )}
+
+      {/* قيد الدراسة */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -44,7 +64,7 @@ export default function Today({ materials }) {
               <Link
                 key={i}
                 to={`/material/${x.materialId}`}
-                className="flex justify-between items-center p-3 rounded-xl bg-white/5 hover:bg-[var(--gold-soft)] transition-colors"
+                className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[var(--gold-soft)] transition-colors"
               >
                 <div className="min-w-0">
                   <b className="block text-sm truncate">{x.title}</b>
@@ -59,6 +79,7 @@ export default function Today({ materials }) {
         )}
       </motion.section>
 
+      {/* الامتحانات */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -80,7 +101,7 @@ export default function Today({ materials }) {
                 <Link
                   key={m.id}
                   to={`/material/${m.id}`}
-                  className="flex justify-between items-center p-3 rounded-xl bg-white/5 hover:bg-[var(--gold-soft)] transition-colors"
+                  className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[var(--gold-soft)] transition-colors"
                 >
                   <div className="min-w-0">
                     <b className="block text-sm truncate">{m.name}</b>
@@ -88,7 +109,7 @@ export default function Today({ materials }) {
                       <Clock size={12} /> {m.examDate} · إنجاز {st.progress}%
                     </small>
                   </div>
-                  <span className={`text-xs font-bold shrink-0 ${soon ? 'text-amber-400' : 'gold'}`}>
+                  <span className={`text-xs font-bold shrink-0 ${soon ? 'text-amber-500' : 'gold'}`}>
                     {countdownLabel(m.examDate)}
                   </span>
                 </Link>
