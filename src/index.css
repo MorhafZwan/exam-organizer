@@ -4,7 +4,6 @@
 
 /* ====== متغيرات الثيم ====== */
 :root {
-  /* لايت مود */
   --bg-1: #f7f9fc;
   --bg-2: #eef2f8;
   --bg-3: #e3eaf5;
@@ -26,7 +25,6 @@
 }
 
 .dark {
-  /* دارك مود */
   --bg-1: #071426;
   --bg-2: #0b1f3a;
   --bg-3: #0e2a47;
@@ -54,30 +52,45 @@ body,
   min-height: 100%;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
-  background:
-    radial-gradient(1200px 600px at 90% -10%, var(--bg-3) 0%, transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, var(--gold-soft) 0%, transparent 55%),
-    linear-gradient(180deg, var(--bg-1), var(--bg-2));
-  background-attachment: fixed;
+  background-color: var(--bg-1);
   color: var(--text-1);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
 }
 
-/* نمط نقاط خفيف */
+/* خلفية ثابتة (لا تتحرك مع التمرير) */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
+  background:
+    radial-gradient(1200px 600px at 90% -10%, var(--bg-3) 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, var(--gold-soft) 0%, transparent 55%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-2));
+}
+
+/* نمط نقاط ثابت */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
   opacity: 0.35;
   background-image: radial-gradient(var(--text-3) 1px, transparent 1px);
   background-size: 28px 28px;
-  mask-image: linear-gradient(180deg, rgba(0,0,0,.4), transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 70%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 70%);
 }
 
 h1, h2, h3, .font-display {
@@ -224,24 +237,26 @@ h1, h2, h3, .font-display {
   background-size: 200% 100%;
 }
 
-/* النوافذ المنبثقة */
+/* النوافذ المنبثقة — z-index مرتفع ليغطي الفوتر */
 .modalback {
   position: fixed;
   inset: 0;
-  background: rgba(3, 10, 22, 0.65);
-  backdrop-filter: blur(6px);
+  background: rgba(3, 10, 22, 0.75);
+  backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
-  z-index: 70;
+  z-index: 100;
   padding: 1rem;
+  padding-bottom: 2rem;
   animation: fade-in 0.25s ease-out;
 }
 .modal {
   width: 100%;
   max-width: 42rem;
-  max-height: 90vh;
+  max-height: 88vh;
   overflow-y: auto;
   animation: fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  margin-bottom: 1rem;
 }
 
 /* نص متدرج */
@@ -271,4 +286,17 @@ h1, h2, h3, .font-display {
     rgba(255, 255, 255, 0.10) 50%,
     rgba(255, 255, 255, 0.04) 75%
   );
+}
+
+@keyframes fade-up {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
