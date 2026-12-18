@@ -104,4 +104,56 @@ export default function Layout({ children, materials = [] }) {
 
         {menuOpen && (
           <div className="sm:hidden border-t border-[var(--card-border)] bg-[var(--bg-2)]/95 backdrop-blur-xl">
-            <div className="p-3 grid grid-cols
+            <div className="p-3 grid grid-cols-2 gap-2">
+              {navItems.map(({ to, icon: Icon, label }) => {
+                const active = location.pathname === to;
+                return (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={`btn ${active ? 'primary' : 'ghost'} text-sm`}
+                  >
+                    <Icon size={16} /> {label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* MAIN */}
+      <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 relative z-10">
+        {children}
+      </main>
+
+      {/* FOOTER — z-index منخفض ليغطيه الـ modal */}
+      <footer className="border-t border-[var(--card-border)] mt-auto relative z-0">
+        <div className="max-w-7xl mx-auto p-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs muted">
+          <span className="font-display">المساعد الامتحاني © 2026</span>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/support"
+              className="btn ghost !min-h-0 !py-1.5 !px-3 text-xs"
+            >
+              <LifeBuoy size={14} /> الدعم
+            </Link>
+            <a
+              href="https://www.instagram.com/morhafzwan"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="إنستغرام"
+              className="btn ghost !min-h-0 !p-2"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
