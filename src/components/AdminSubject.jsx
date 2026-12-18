@@ -133,6 +133,7 @@ export default function AdminSubject() {
         <div className="space-y-3">
           {currentList.map((l, i) => {
             const pdfUrl = getPdfPublicUrl(l.pdf_url);
+            const hasContent = l.content && l.content.trim().length > 0;
             return (
               <div key={l.id} className="card rounded-2xl p-4">
                 <div className="flex justify-between gap-3">
@@ -152,16 +153,23 @@ export default function AdminSubject() {
                     </button>
                   </div>
                 </div>
-                {pdfUrl && (
-                  <a
-                    href={pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn ghost text-xs mt-3 inline-flex"
-                  >
-                    <FileText size={14} /> عرض PDF
-                  </a>
-                )}
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {pdfUrl && (
+                    <a
+                      href={pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn ghost text-xs"
+                    >
+                      <FileText size={14} /> عرض PDF
+                    </a>
+                  )}
+                  {hasContent ? (
+                    <span className="text-xs text-green-500">✓ المحتوى موجود</span>
+                  ) : (
+                    <span className="text-xs text-amber-500">⚠ لا يوجد محتوى نصي</span>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -174,7 +182,6 @@ export default function AdminSubject() {
           subjectId={subjectId}
           onClose={() => setEditing(null)}
           onSave={handleSaveLecture}
-          onDeletePdf={deletePdf}
           busy={busy}
         />
       )}
@@ -186,6 +193,7 @@ function LectureForm({ lecture, subjectId, onClose, onSave, busy }) {
   const [v, setV] = useState(lecture);
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [extracting, setExtracting] = useState(false);
   const [msg, setMsg] = useState('');
   const f = (k, x) => setV((p) => ({ ...p, [k]: x }));
 
@@ -210,11 +218,40 @@ function LectureForm({ lecture, subjectId, onClose, onSave, busy }) {
     setUploading(true);
     try {
       let pdf_url = v.pdf_url;
+      let content = v.content || '';
+
       if (file) {
+        // 1. رفع PDF
         const path = await uploadPdf(file, subjectId, v.id || Date.now());
         pdf_url = path;
+
+        // 2. إذا content فارغ → استخراج النص من PDF (Gemini Vision)
+        if (!content.trim()) {
+          setExtracting(true);
+          setMsg('جارٍ استخراج النص من PDF...');
+          try {
+            const base64 = await fileToBase64(file);
+            const res = await fetch('/api/ai', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'ocr', pdfBase64: base64 }),
+            });
+            const data = await res.json();
+            if (res.ok && data.text) {
+              content = data.text;
+              setMsg('تم استخراج النص بنجاح ✅');
+            } else {
+              setMsg('تعذر استخراج النص: ' + (data.error || 'خطأ غير معروف'));
+            }
+          } catch (err) {
+            setMsg('تعذر استخراج النص: ' + err.message);
+          } finally {
+            setExtracting(false);
+          }
+        }
       }
-      await onSave({ ...v, pdf_url });
+
+      await onSave({ ...v, pdf_url, content });
     } catch (err) {
       setMsg('خطأ: ' + err.message);
     } finally {
@@ -228,21 +265,30 @@ function LectureForm({ lecture, subjectId, onClose, onSave, busy }) {
         <h3 className="font-bold text-xl font-display">
           {v.id ? 'تعديل المحاضرة' : 'إضافة محاضرة'}
         </h3>
+
         <label className="block text-xs muted space-y-2">
           العنوان *
           <input className="field" value={v.title} onChange={(e) => f('title', e.target.value)} required />
         </label>
+
         <label className="block text-xs muted space-y-2">
           التاريخ
           <input className="field" type="date" value={v.date || ''} onChange={(e) => f('date', e.target.value)} />
         </label>
+
         <label className="block text-xs muted space-y-2">
           الترتيب (رقم)
           <input className="field" type="number" value={v.order || 0} onChange={(e) => f('order', +e.target.value)} />
         </label>
+
         <label className="block text-xs muted space-y-2">
-          المحتوى (اختياري)
-          <textarea className="field min-h-24" value={v.content || ''} onChange={(e) => f('content', e.target.value)} />
+          المحتوى (اختياري — يُستخرج تلقائيًا من PDF)
+          <textarea
+            className="field min-h-24"
+            value={v.content || ''}
+            onChange={(e) => f('content', e.target.value)}
+            placeholder="اتركه فارغًا لاستخراج النص تلقائيًا من PDF..."
+          />
         </label>
 
         <div className="space-y-2">
@@ -252,18 +298,36 @@ function LectureForm({ lecture, subjectId, onClose, onSave, busy }) {
             accept="application/pdf,.pdf"
             onChange={handleFile}
             className="field"
-            disabled={uploading}
+            disabled={uploading || extracting}
           />
           {msg && <p className="text-xs muted">{msg}</p>}
         </div>
 
         <div className="flex gap-2 justify-end pt-2">
-          <button type="button" className="btn ghost" onClick={onClose}>إلغاء</button>
-          <button type="submit" className="btn primary" disabled={uploading || busy}>
-            {uploading ? 'جارٍ الرفع...' : 'حفظ'}
+          <button type="button" className="btn ghost" onClick={onClose} disabled={uploading || extracting}>
+            إلغاء
+          </button>
+          <button type="submit" className="btn primary" disabled={uploading || extracting || busy}>
+            {uploading || extracting ? 'جارٍ المعالجة...' : 'حفظ'}
           </button>
         </div>
       </form>
     </div>
   );
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result === 'string') {
+        resolve(result.split(',')[1]);
+      } else {
+        reject(new Error('تعذر تحويل الملف.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('تعذر قراءة الملف.'));
+    reader.readAsDataURL(file);
+  });
 }
