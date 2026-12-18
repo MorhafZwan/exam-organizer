@@ -64,8 +64,7 @@ export function Modal({ open, onClose, title, children, maxWidth = '42rem' }) {
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
           >
-            <div className="flex justify-between items-center mb-4 sticky top-0 bg-[var(--card-bg)] backdrop-blur-xl pb-3 -mx-6 px-6 -mt-6 pt-6 border-b border-[var(--card-border)] z-10">
-              <h3 className="font-bold text-xl font-display">{title}</h3>
+            <div className="flex justify-between items-center mb-4 sticky top-0 bg-[var(--card-bg)] backdrop-blur-xl pb-3 -mx-6 px-6 -mt-6 pt-6 border-b border-[var(--card-border)] z-20 rounded-t-3xl">  <h3 className="font-bold text-xl font-display">{title}</h3>
               <button
                 type="button"
                 onClick={onClose}
