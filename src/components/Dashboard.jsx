@@ -49,7 +49,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
 
   return (
     <div className="space-y-7">
-      {/* HERO */}
       <motion.section
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -71,7 +70,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         <BookOpen className="hero-icon absolute left-5 top-6" size={200} />
       </motion.section>
 
-      {/* STATS */}
       <div className="grid sm:grid-cols-3 gap-3">
         <Stat icon={<BookOpen size={20} />} label="إجمالي المواد" value={materials.length} />
         <Stat icon={<CheckCircle2 size={20} />} label="متوسط الإنجاز" value={`${avg}%`} />
@@ -83,7 +81,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         />
       </div>
 
-      {/* HEADER + ACTIONS */}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 className="font-extrabold text-xl font-display">موادي الدراسية</h2>
@@ -112,7 +109,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         </div>
       </div>
 
-      {/* EMPTY STATE أو CARDS */}
       {!materials.length ? (
         <EmptyState
           icon={<Inbox size={44} />}
@@ -192,7 +188,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         </div>
       )}
 
-      {/* ASK ASSISTANT */}
       <motion.section
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -232,7 +227,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         )}
       </motion.section>
 
-      {/* MODAL: إضافة مادة */}
       <Modal open={showForm} onClose={() => setShowForm(false)} title="إضافة مادة">
         <MaterialFormInline
           onSave={(m) => {
@@ -242,7 +236,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         />
       </Modal>
 
-      {/* CONFIRM DELETE */}
       <ConfirmModal
         open={!!confirmDelete}
         onClose={() => setConfirmDelete(null)}
@@ -251,7 +244,6 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         message={`سيتم حذف "${confirmDelete?.name}" وكل محتوياتها نهائيًا. هل أنت متأكد؟`}
       />
 
-      {/* SEARCH MODAL */}
       <Search open={searchOpen} onClose={() => setSearchOpen(false)} materials={materials} />
     </div>
   );
