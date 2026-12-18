@@ -2,7 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CalendarCheck, BookOpen, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
-import { countdownLabel, daysDiff, materialStats } from '../lib/helpers';
+import {
+  countdownLabel, daysDiff, materialStats, getTheoryDate, getPracticalDate, getNextExam
+} from '../lib/helpers';
 
 export default function Today({ materials }) {
   const all = materials.flatMap((m) =>
@@ -17,20 +19,26 @@ export default function Today({ materials }) {
       }))
   );
 
-  const upcoming = materials
-    .filter((m) => m.examDate && daysDiff(m.examDate) >= 0)
-    .sort((a, b) => a.examDate.localeCompare(b.examDate));
+  const exams = materials
+    .flatMap((m) => {
+      const t = getTheoryDate(m);
+      const p = getPracticalDate(m);
+      const list = [];
+      if (t && daysDiff(t) >= 0) list.push({ type: 'theory', label: 'نظري', date: t, days: daysDiff(t), material: m });
+      if (p && daysDiff(p) >= 0) list.push({ type: 'practical', label: 'عملي', date: p, days: daysDiff(p), material: m });
+      return list;
+    })
+    .sort((a, b) => a.days - b.days);
 
-  const urgent = upcoming.filter((m) => daysDiff(m.examDate) <= 7);
+  const urgent = exams.filter((e) => e.days <= 7);
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold font-display">خطة اليوم</h1>
-        <p className="muted text-sm">العناصر قيد الدراسة والامتحانات القريبة</p>
+        <p className="muted text-sm">العناصر قيد الدراسة والامتحانات القادمة</p>
       </div>
 
-      {/* تحذير الامتحانات القريبة */}
       {urgent.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -41,13 +49,12 @@ export default function Today({ materials }) {
           <div className="text-sm">
             <b className="font-display">امتحانات قريبة!</b>
             <p className="muted text-xs mt-1">
-              {urgent.map((m) => `${m.name} (${countdownLabel(m.examDate)})`).join(' · ')}
+              {urgent.map((e) => `${e.material.name} (${e.label}) — ${countdownLabel(e.date)}`).join(' · ')}
             </p>
           </div>
         </motion.div>
       )}
 
-      {/* قيد الدراسة */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -79,7 +86,6 @@ export default function Today({ materials }) {
         )}
       </motion.section>
 
-      {/* الامتحانات */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -87,30 +93,29 @@ export default function Today({ materials }) {
         className="card rounded-2xl p-5"
       >
         <h2 className="font-bold font-display flex items-center gap-2 mb-3">
-          <CalendarCheck size={18} className="gold" /> امتحانات قادمة ({upcoming.length})
+          <CalendarCheck size={18} className="gold" /> امتحانات قادمة ({exams.length})
         </h2>
-        {!upcoming.length ? (
+        {!exams.length ? (
           <p className="muted text-sm">لا توجد امتحانات بتاريخ محدد.</p>
         ) : (
           <div className="space-y-2">
-            {upcoming.map((m) => {
-              const dd = daysDiff(m.examDate);
-              const soon = dd <= 7;
-              const st = materialStats(m);
+            {exams.map((e, i) => {
+              const st = materialStats(e.material);
+              const soon = e.days <= 7;
               return (
                 <Link
-                  key={m.id}
-                  to={`/material/${m.id}`}
+                  key={i}
+                  to={`/material/${e.material.id}`}
                   className="flex justify-between items-center p-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[var(--gold-soft)] transition-colors"
                 >
                   <div className="min-w-0">
-                    <b className="block text-sm truncate">{m.name}</b>
+                    <b className="block text-sm truncate">{e.material.name}</b>
                     <small className="muted text-xs flex items-center gap-1">
-                      <Clock size={12} /> {m.examDate} · إنجاز {st.progress}%
+                      <Clock size={12} /> {e.label} · {e.date} · إنجاز {st.progress}%
                     </small>
                   </div>
                   <span className={`text-xs font-bold shrink-0 ${soon ? 'text-amber-500' : 'gold'}`}>
-                    {countdownLabel(m.examDate)}
+                    {countdownLabel(e.date)}
                   </span>
                 </Link>
               );
