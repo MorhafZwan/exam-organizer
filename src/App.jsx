@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock } from 'lucide-react';
+import { Lock, AlertTriangle } from 'lucide-react';
 
 import Layout from './components/Layout';
 import Dashboard from './components/Dashboard';
@@ -9,8 +9,46 @@ import Material from './components/Material';
 import Quiz from './components/Quiz';
 import Settings from './components/Settings';
 import Today from './components/Today';
+import Support from './components/Support';
 import { Toast } from './components/ui';
 import { STORE, readMaterials } from './lib/helpers';
+
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  componentDidCatch(error, info) {
+    console.error('ErrorBoundary:', error, info);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen grid place-items-center p-6" dir="rtl">
+          <div className="card rounded-3xl p-8 max-w-md text-center space-y-4">
+            <AlertTriangle className="gold mx-auto" size={44} />
+            <h1 className="text-xl font-extrabold font-display">حدث خطأ غير متوقع</h1>
+            <p className="muted text-sm">
+              عذرًا، حدث خطأ في الواجهة. حاول تحديث الصفحة، وإن استمرت المشكلة راسل الدعم.
+            </p>
+            <div className="flex gap-2 justify-center">
+              <button className="btn primary" onClick={() => location.reload()}>
+                تحديث الصفحة
+              </button>
+              <Link className="btn ghost" to="/support" onClick={() => this.setState({ hasError: false })}>
+                الدعم
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function App() {
   const [materials, setMaterials] = useState(readMaterials);
@@ -132,101 +170,116 @@ export default function App() {
   }
 
   return (
-    <div dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <Layout>
-        <AnimatePresence mode="wait">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <motion.div
-                  key="home"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <Dashboard
-                    materials={materials}
-                    add={add}
-                    remove={remove}
-                    exportData={exportData}
-                    importData={importData}
-                    ai={ai}
-                    toast={showToast}
-                  />
-                </motion.div>
-              }
-            />
-            <Route
-              path="/material/:id"
-              element={
-                <motion.div
-                  key="material"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <Material
-                    materials={materials}
-                    update={update}
-                    ai={ai}
-                    toast={showToast}
-                  />
-                </motion.div>
-              }
-            />
-            <Route
-              path="/today"
-              element={
-                <motion.div
-                  key="today"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <Today materials={materials} />
-                </motion.div>
-              }
-            />
-            <Route path="/quiz" element={<Quiz />} />
-            <Route
-              path="/settings"
-              element={
-                <motion.div
-                  key="settings"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <Settings
-                    materials={materials}
-                    setMaterials={setMaterials}
-                    exportData={exportData}
-                    importData={importData}
-                    lang={lang}
-                    setLang={setLang}
-                    setPassword={setPassword}
-                    setLocked={setLocked}
-                    toast={showToast}
-                  />
-                </motion.div>
-              }
-            />
-            <Route
-              path="*"
-              element={
-                <div className="card p-8 rounded-2xl text-center">
-                  الصفحة غير موجودة{' '}
-                  <Link className="gold" to="/">
-                    الرئيسية
-                  </Link>
-                </div>
-              }
-            />
-          </Routes>
-        </AnimatePresence>
-      </Layout>
-      <Toast toast={toast} onClose={() => setToast(null)} />
-    </div>
+    <ErrorBoundary>
+      <div dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <Layout materials={materials}>
+          <AnimatePresence mode="wait">
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <motion.div
+                    key="home"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <Dashboard
+                      materials={materials}
+                      add={add}
+                      remove={remove}
+                      exportData={exportData}
+                      importData={importData}
+                      ai={ai}
+                      toast={showToast}
+                    />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/material/:id"
+                element={
+                  <motion.div
+                    key="material"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <Material
+                      materials={materials}
+                      update={update}
+                      ai={ai}
+                      toast={showToast}
+                    />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/today"
+                element={
+                  <motion.div
+                    key="today"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <Today materials={materials} />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="/support"
+                element={
+                  <motion.div
+                    key="support"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <Support />
+                  </motion.div>
+                }
+              />
+              <Route path="/quiz" element={<Quiz />} />
+              <Route
+                path="/settings"
+                element={
+                  <motion.div
+                    key="settings"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <Settings
+                      materials={materials}
+                      setMaterials={setMaterials}
+                      exportData={exportData}
+                      importData={importData}
+                      lang={lang}
+                      setLang={setLang}
+                      setPassword={setPassword}
+                      setLocked={setLocked}
+                      toast={showToast}
+                    />
+                  </motion.div>
+                }
+              />
+              <Route
+                path="*"
+                element={
+                  <div className="card p-8 rounded-2xl text-center">
+                    الصفحة غير موجودة{' '}
+                    <Link className="gold" to="/">
+                      الرئيسية
+                    </Link>
+                  </div>
+                }
+              />
+            </Routes>
+          </AnimatePresence>
+        </Layout>
+        <Toast toast={toast} onClose={() => setToast(null)} />
+      </div>
+    </ErrorBoundary>
   );
 }
