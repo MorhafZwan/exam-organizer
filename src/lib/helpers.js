@@ -96,7 +96,6 @@ export const tipForProgress = (p) => {
   return 'ابدأ بإضافة أول محاضرة وسجّل تقدمك بعد كل جلسة.';
 };
 
-// ===== الامتحانات =====
 export const getTheoryDate = (m) => m.theoryExamDate || m.examDate || '';
 export const getPracticalDate = (m) => m.practicalExamDate || '';
 
@@ -110,7 +109,6 @@ export const getNextExam = (m) => {
   return candidates[0] || null;
 };
 
-// ===== شرط 30% =====
 export const PRACTICAL_THRESHOLD = 0.3;
 
 export const getPracticalStatus = (m) => {
@@ -140,7 +138,6 @@ export const getPracticalStatus = (m) => {
   };
 };
 
-// ===== التقديرات =====
 export const LETTER_GRADES = [
   { min: 90, label: 'ممتاز' },
   { min: 80, label: 'جيد جدًا' },
@@ -173,7 +170,6 @@ export const calcFinalStatus = (m) => {
   return { status: 'failed', label: 'راسب' };
 };
 
-// ===== سجل الاختبارات =====
 export const QUIZ_LOG_KEY = 'exam-assistant-quiz-log';
 
 export const readQuizLog = () => {
@@ -201,7 +197,6 @@ export const saveQuizAttempt = (log, lessonId, score, total) => {
 
 export const getLessonLog = (log, lessonId) => log[lessonId] || null;
 
-// ===== PDF =====
 export async function pdfToText(file) {
   const pdfjs = await import('pdfjs-dist');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
@@ -242,7 +237,6 @@ export async function pdfToText(file) {
   return text;
 }
 
-// ===== الأكاديمي (السنة + الفصل + المعدل + الترفع) =====
 export const YEAR_SETTINGS_KEY = 'exam-assistant-year-settings';
 
 export const readYearSettings = () => {
@@ -260,7 +254,7 @@ export const saveYearSettings = (settings) => {
 
 export const isFailedSubject = (m) => {
   const g = Number(m.finalGrade);
-  return Number.isFinite(g) && g < 60;
+  return Number.isFinite(g) && m.finalGrade !== '' && m.finalGrade !== undefined && g < 60;
 };
 
 export const getFailedCount = (materials) =>
@@ -295,29 +289,44 @@ export const calcYearAverage = (materials) => {
 export const getYearStatus = (materials, yearNumber, settings) => {
   if (!materials.length) return { status: 'empty', failedCount: 0 };
 
+  const graded = materials.filter(
+    (m) => Number.isFinite(Number(m.finalGrade)) && m.finalGrade !== '' && m.finalGrade !== undefined
+  );
+
+  if (!graded.length) {
+    return { status: 'pending', failedCount: 0, message: 'أدخل العلامات النهائية' };
+  }
+
   const failedCount = getFailedCount(materials);
+  const totalGraded = graded.length;
   const yearSettings = settings?.[yearNumber] || {};
   const maxFailed = yearSettings.maxFailed ?? 4;
   const adminPromote = yearSettings.adminPromote ?? 0;
 
-  if (failedCount <= maxFailed) {
-    return {
-      status: 'passed',
-      failedCount,
-      average: calcYearAverage(materials),
-    };
+  // إذا كل المواد راسبة → راسب
+  if (failedCount === totalGraded && totalGraded > 0) {
+    return { status: 'failed', failedCount, reason: 'all-failed' };
   }
 
-  if (adminPromote && failedCount <= adminPromote) {
-    return {
-      status: 'passed_admin',
-      failedCount,
-      adminPromote,
-      average: calcYearAverage(materials),
-    };
+  // إذا > 4 مواد راسبة → راسب (إلا بترفع إداري)
+  if (failedCount > maxFailed) {
+    if (adminPromote && failedCount <= adminPromote) {
+      return {
+        status: 'passed_admin',
+        failedCount,
+        adminPromote,
+        average: calcYearAverage(materials),
+      };
+    }
+    return { status: 'failed', failedCount, reason: 'too-many-failed' };
   }
 
-  return { status: 'failed', failedCount };
+  // ناجح (مع حمل المواد إن وُجدت)
+  return {
+    status: 'passed',
+    failedCount,
+    average: calcYearAverage(materials),
+  };
 };
 
 export const groupByYear = (materials) => {
