@@ -65,8 +65,8 @@ export default function Dashboard({ materials, add, remove, exportData, importDa
         <div className="relative z-10 max-w-2xl">
           <span className="gold text-xs font-bold tracking-wider uppercase">مساحتك الأكاديمية</span>
           <h1 className="text-3xl sm:text-5xl font-extrabold my-3 font-display leading-tight">
-            خطتك تبدأ من هنا<span className="gradient-text">.</span>
-          </h1>
+  خطتك تبدأ من هنا<span className="gradient-text shimmer-text">.</span>
+</h1>
           <p className="hero-sub mb-7 text-sm sm:text-base leading-relaxed">
             رتّب محاضراتك، راقب إنجازك، واستعد لكل امتحان بخطوات واضحة.
           </p>
