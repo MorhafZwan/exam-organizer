@@ -4,6 +4,7 @@ import {
   Shield, Plus, Trash2, ChevronLeft, GraduationCap, BookOpen,
   Settings, LogOut, Lock, Layers
 } from 'lucide-react';
+import { SkeletonGrid, SkeletonList } from './ui';
 import {
   getColleges, getYears, getSemesters, getSubjects,
   getTracks, getSemestersByTrack
@@ -423,8 +424,13 @@ export default function Admin() {
       </div>
 
       {loading && (
-        <div className="card rounded-2xl p-8 text-center muted text-sm">جارٍ التحميل...</div>
-      )}
+  <>
+    {!selectedCollege && <SkeletonList count={3} />}
+    {selectedCollege && !selectedYear && <SkeletonList count={5} />}
+    {selectedYear && !selectedTrack && !selectedSemester && tracks.length === 0 && <SkeletonList count={3} />}
+    {selectedSemester && <SkeletonList count={5} />}
+  </>
+)}
 
       {/* ===== Colleges list ===== */}
       {!selectedCollege && !loading && (
