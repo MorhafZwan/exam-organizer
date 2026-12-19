@@ -52,10 +52,10 @@ export default function Layout({ children, materials = [] }) {
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-40 border-b border-[var(--card-border)] bg-[var(--bg-2)]/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto p-3 flex justify-between items-center gap-3">
-          <Link to="/" className="flex gap-3 items-center min-w-0">
-            <span className="w-11 h-11 rounded-2xl grid place-items-center btn primary !min-h-0 !p-0 shrink-0">
-              <GraduationCap size={24} />
-            </span>
+          <Link to="/" className="flex gap-3 items-center min-w-0 group">
+  <span className="w-11 h-11 rounded-2xl grid place-items-center btn primary !min-h-0 !p-0 shrink-0 transition-transform group-hover:scale-110 group-hover:rotate-3">
+    <GraduationCap size={24} />
+  </span>
             <span className="min-w-0">
               <b className="text-lg font-display block truncate">المساعد الامتحاني</b>
               <small className="block muted text-[10px] truncate">
