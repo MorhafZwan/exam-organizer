@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import {
   GraduationCap, BookOpen, ChevronLeft, Library as LibraryIcon, AlertCircle, Layers
 } from 'lucide-react';
+import { SkeletonGrid, SkeletonList } from './ui';
 import {
   getColleges, getYears, getSemesters, getSubjects,
   getTracks, getSemestersByTrack
@@ -217,8 +218,13 @@ export default function Library() {
       )}
 
       {loading && (
-        <div className="card rounded-2xl p-8 text-center muted text-sm">جارٍ التحميل...</div>
-      )}
+  <>
+    {!selectedCollege && <SkeletonGrid count={4} />}
+    {selectedCollege && !selectedYear && <SkeletonGrid count={6} />}
+    {selectedYear && !selectedTrack && !selectedSemester && tracks.length === 0 && <SkeletonGrid count={4} />}
+    {selectedSemester && <SkeletonList count={5} />}
+  </>
+)}
 
       {!loading && !error && (
         <>
