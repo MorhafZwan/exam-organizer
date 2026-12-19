@@ -301,3 +301,72 @@ h1, h2, h3, .font-display {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
+
+/* ===== تحسينات بصرية ===== */
+.card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -8px rgba(212, 175, 55, 0.25);
+}
+
+/* Shimmer للنصوص */
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--text-1) 0%,
+    var(--gold) 50%,
+    var(--text-1) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-text 4s linear infinite;
+}
+@keyframes shimmer-text {
+  to { background-position: 200% center; }
+}
+
+/* تحسين الحقول */
+.field:focus {
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+/* تحسين الأزرار */
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.15), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn:hover::after {
+  opacity: 1;
+}
+
+/* تحسين بطاقات المواد */
+.card article, .card {
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+/* Scrollbar محسّن */
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--gold), var(--grass));
+}
+
+/* تحسين القائمة الجانبية (mobile) */
+.nav-mobile {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* تحسين الـ modal */
+.modal {
+  animation: fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
