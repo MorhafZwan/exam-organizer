@@ -146,3 +146,13 @@ export async function getSubjectFull(subjectId) {
 
   return { subject, semester, year, track };
 }
+// ===== Real-time subscriptions =====
+export function subscribeToTable(table, callback) {
+  const channel = supabase
+    .channel(`realtime-${table}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
+      callback();
+    })
+    .subscribe();
+  return () => supabase.removeChannel(channel);
+}
