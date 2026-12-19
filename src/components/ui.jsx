@@ -157,3 +157,34 @@ export function SkeletonCard() {
     </div>
   );
 }
+export function SkeletonRow() {
+  return (
+    <div className="card rounded-2xl p-4 flex items-center gap-3">
+      <div className="skeleton w-10 h-10 rounded-xl" />
+      <div className="flex-1 space-y-2">
+        <div className="skeleton h-3 w-2/3" />
+        <div className="skeleton h-2 w-1/3" />
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonList({ count = 3 }) {
+  return (
+    <div className="space-y-2">
+      {Array.from({ length: count }).map((_, i) => (
+        <SkeletonRow key={i} />
+      ))}
+    </div>
+  );
+}
+
+export function SkeletonGrid({ count = 4 }) {
+  return (
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <SkeletonCard key={i} />
+      ))}
+    </div>
+  );
+}
