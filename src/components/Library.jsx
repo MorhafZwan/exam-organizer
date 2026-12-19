@@ -4,11 +4,11 @@ import { motion } from 'framer-motion';
 import {
   GraduationCap, BookOpen, ChevronLeft, Library as LibraryIcon, AlertCircle, Layers
 } from 'lucide-react';
-import { SkeletonGrid, SkeletonList } from './ui';
 import {
   getColleges, getYears, getSemesters, getSubjects,
-  getTracks, getSemestersByTrack
+  getTracks, getSemestersByTrack, subscribeToTable
 } from '../lib/library';
+import { SkeletonGrid, SkeletonList } from './ui';
 
 export default function Library() {
   const [colleges, setColleges] = useState([]);
@@ -23,6 +23,7 @@ export default function Library() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // تحميل الكليات
   useEffect(() => {
     setLoading(true);
     getColleges()
@@ -30,6 +31,54 @@ export default function Library() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  // Real-time: الكليات
+  useEffect(() => {
+    const unsub = subscribeToTable('colleges', () => {
+      getColleges().then(setColleges).catch(() => {});
+    });
+    return unsub;
+  }, []);
+
+  // Real-time: السنوات
+  useEffect(() => {
+    if (!selectedCollege) return;
+    const unsub = subscribeToTable('years', () => {
+      getYears(selectedCollege.id).then(setYears).catch(() => {});
+    });
+    return unsub;
+  }, [selectedCollege]);
+
+  // Real-time: التخصصات
+  useEffect(() => {
+    if (!selectedYear) return;
+    const unsub = subscribeToTable('tracks', () => {
+      getTracks(selectedYear.id).then(setTracks).catch(() => {});
+    });
+    return unsub;
+  }, [selectedYear]);
+
+  // Real-time: الفصول
+  useEffect(() => {
+    if (!selectedYear) return;
+    const unsub = subscribeToTable('semesters', () => {
+      if (selectedTrack) {
+        getSemestersByTrack(selectedTrack.id).then(setSemesters).catch(() => {});
+      } else {
+        getSemesters(selectedYear.id).then((s) => setSemesters(s.filter((x) => !x.track_id))).catch(() => {});
+      }
+    });
+    return unsub;
+  }, [selectedYear, selectedTrack]);
+
+  // Real-time: المواد
+  useEffect(() => {
+    if (!selectedSemester) return;
+    const unsub = subscribeToTable('subjects', () => {
+      getSubjects(selectedSemester.id).then(setSubjects).catch(() => {});
+    });
+    return unsub;
+  }, [selectedSemester]);
 
   const selectCollege = async (college) => {
     setSelectedCollege(college);
@@ -218,13 +267,13 @@ export default function Library() {
       )}
 
       {loading && (
-  <>
-    {!selectedCollege && <SkeletonGrid count={4} />}
-    {selectedCollege && !selectedYear && <SkeletonGrid count={6} />}
-    {selectedYear && !selectedTrack && !selectedSemester && tracks.length === 0 && <SkeletonGrid count={4} />}
-    {selectedSemester && <SkeletonList count={5} />}
-  </>
-)}
+        <>
+          {!selectedCollege && <SkeletonGrid count={4} />}
+          {selectedCollege && !selectedYear && <SkeletonGrid count={6} />}
+          {selectedYear && !selectedTrack && !selectedSemester && tracks.length === 0 && <SkeletonGrid count={4} />}
+          {selectedSemester && <SkeletonList count={5} />}
+        </>
+      )}
 
       {!loading && !error && (
         <>
