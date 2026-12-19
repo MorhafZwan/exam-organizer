@@ -106,19 +106,52 @@ export function ConfirmModal({ open, onClose, onConfirm, title, message, danger 
 export function Toast({ toast, onClose }) {
   if (!toast) return null;
   const Icon = toast.type === 'error' ? AlertCircle : toast.type === 'success' ? CheckCircle2 : Info;
+  const borderColor =
+    toast.type === 'error'
+      ? 'border-red-500/40'
+      : toast.type === 'success'
+      ? 'border-green-500/40'
+      : 'border-[var(--gold)]/40';
+
   return (
     <motion.div
       role="status"
       initial={{ opacity: 0, y: 30, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 20 }}
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[200] card rounded-2xl p-4 flex gap-3 items-start shadow-glow"
+      exit={{ opacity: 0, y: 20, scale: 0.95 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+      className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[200] card rounded-2xl p-4 flex gap-3 items-start shadow-glow border ${borderColor}`}
     >
-      <Icon className={toast.type === 'error' ? 'text-red-400' : 'gold'} size={20} />
-      <span className="text-sm flex-1">{toast.message}</span>
-      <button onClick={onClose} className="btn ghost !p-1 !min-h-0" aria-label="إغلاق">
+      <Icon
+        className={
+          toast.type === 'error'
+            ? 'text-red-400'
+            : toast.type === 'success'
+            ? 'text-green-400'
+            : 'gold'
+        }
+        size={20}
+      />
+      <span className="text-sm flex-1 leading-7">{toast.message}</span>
+      <button
+        onClick={onClose}
+        className="btn ghost !p-1 !min-h-0 shrink-0"
+        aria-label="إغلاق"
+      >
         <X size={16} />
       </button>
+      <motion.div
+        initial={{ width: '100%' }}
+        animate={{ width: 0 }}
+        transition={{ duration: 4, ease: 'linear' }}
+        className={`absolute bottom-0 right-0 h-0.5 ${
+          toast.type === 'error'
+            ? 'bg-red-400'
+            : toast.type === 'success'
+            ? 'bg-green-400'
+            : 'bg-[var(--gold)]'
+        }`}
+      />
     </motion.div>
   );
 }
